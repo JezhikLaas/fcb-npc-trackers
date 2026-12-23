@@ -111,6 +111,15 @@ await api.moveTracker(trackerA.id, trackerB.id, false);
 - The panel lives in its own window because the Campaign Builder offers no extension point for its interface.
   In Foundry v14 it can be popped out next to the Campaign Builder window.
 
+## Foundry VTT Hosting
+
+This module is made by the people behind Domla Foundry Hosting:
+[managed Foundry VTT hosting from Germany](https://foundry.domla.de/en) for pen & paper groups.
+No port forwarding, servers in Germany, support in English and German, and 14 days free to try.
+All you need is your own Foundry VTT license. The module does not depend on our hosting.
+
+Auf Deutsch: [Foundry VTT Hosting aus Deutschland](https://foundry.domla.de/)
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
