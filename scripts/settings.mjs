@@ -62,6 +62,7 @@ export class ModuleSettings {
       onChange: () => Hooks.callAll(HOOKS.TRACKERS_UPDATED)
     });
 
+    // The export settings only make sense with the Campaign Builder, so they are hidden without it.
     // Plain String with a choices object (not a StringField): the stored name must survive when
     // the field is deleted in the Campaign Builder, so the export can report exactly that.
     for (const [key, i18n, choices] of [
@@ -72,7 +73,7 @@ export class ModuleSettings {
         name: `${I18N_PREFIX}.Settings.${i18n}.name`,
         hint: `${I18N_PREFIX}.Settings.${i18n}.hint`,
         scope: "world",
-        config: true,
+        config: CampaignBuilderBridge.isActive,
         restricted: true,
         type: String,
         choices,
@@ -85,7 +86,7 @@ export class ModuleSettings {
       name: `${I18N_PREFIX}.Settings.exportOrder.name`,
       hint: `${I18N_PREFIX}.Settings.exportOrder.hint`,
       scope: "world",
-      config: true,
+      config: CampaignBuilderBridge.isActive,
       restricted: true,
       type: new foundry.data.fields.StringField({
         required: true,

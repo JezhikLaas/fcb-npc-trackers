@@ -77,7 +77,8 @@
       "customName": "— eigener Name —",
       "npcNamePlaceholder": "Eigener Name, z. B. Gulfport Behörden",
       "pcNamePlaceholder": "Eigener Name, z. B. Heldengruppe",
-      "organization": "Organisation"
+      "organization": "Organisation",
+      "noActors": "Keine Akteure ohne Spielerbesitz gefunden. Du kannst trotzdem einen eigenen Namen eingeben oder nach dem Anlegen von Akteuren „Liste aktualisieren“ drücken."
     },
     "Export": {
       "done": "Verlauf von {npc} ({trackers} Tracker) in das Feld „{field}“ geschrieben.",
@@ -86,7 +87,9 @@
       "manualNpc": "Dieser NSC ist nur ein Name und kein Campaign-Builder-Eintrag, daher gibt es kein Feld zum Beschreiben.",
       "npcMissing": "Der Campaign-Builder-Eintrag des NSC existiert nicht mehr.",
       "footer": "Aus den NSC-Trackern übertragen am {date}. Dieses Feld wird bei jeder Übergabe überschrieben.",
-      "noPc": "Ohne Spielercharakter"
+      "noPc": "Ohne Spielercharakter",
+      "needsCampaignBuilder": "Die Übertragung braucht den World & Campaign Builder.",
+      "actorNpc": "Dieser NSC ist ein Akteur, kein Eintrag im Campaign Builder. Es gibt also kein Feld zum Schreiben."
     },
     "Settings": {
       "logTime": {

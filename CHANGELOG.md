@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0 - 2026-12-26
+
+- **The Campaign Builder is optional**: without it, NPCs and player characters are chosen from the world's actors (or entered as own names). The module is now called "NPC Trackers"; its id and your trackers stay as they are.
+- API for other modules: `listNpcs()` and `trackersFor({ npcKey, actorUuid })`, readable on every client.
+
 ## 0.6.0 – 2026-11-24
 
 - **Filter by player character**: the panel has a second filter next to the NPC filter that limits the list to one player character; both filters combine. "New tracker" preselects the filtered NPC and PC. API: `openPanel({ pcUuid })`, `openCreateDialog({ pcUuid })`.

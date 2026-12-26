@@ -32,8 +32,10 @@ export class HistoryExport {
     if (!game.user.isGM) throw new Error(game.i18n.localize(`${I18N_PREFIX}.Errors.gmOnly`));
 
     if (!npcUuid) throw error("manualNpc");
+    if (!CampaignBuilderBridge.isActive) throw error("needsCampaignBuilder");
     const entry = await CampaignBuilderBridge.resolve(npcUuid);
     if (!entry) throw error("npcMissing");
+    if (entry.documentName === "Actor") throw error("actorNpc");
 
     // Characters and organizations have separate field definitions, hence separate settings.
     const organization = CampaignBuilderBridge.isOrganization(entry);

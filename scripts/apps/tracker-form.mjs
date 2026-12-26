@@ -4,7 +4,7 @@
  */
 import { DEFAULT_BAR_COLOR, DEFAULT_TEMPLATE_ID, I18N_PREFIX, LIMITS, MODULE_ID, TEMPLATES } from "../constants.mjs";
 import { Logger } from "../logger.mjs";
-import { CampaignBuilderBridge } from "../integration/campaign-builder-bridge.mjs";
+import { EntrySource } from "../integration/entry-source.mjs";
 import { ModuleSettings } from "../settings.mjs";
 import { TrackerMath } from "../tracker/tracker-math.mjs";
 import { TrackerStore } from "../tracker/tracker-store.mjs";
@@ -23,9 +23,9 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 /**
  * @typedef {object} Draft
  * @property {string} name
- * @property {string} npcUuid   CB entry, or "" for a manual NPC.
+ * @property {string} npcUuid   CB entry or actor, or "" for a manual NPC.
  * @property {string} npcName   Manual name, used while `npcUuid` is empty.
- * @property {string} pcUuid    CB entry, or "" for none/manual.
+ * @property {string} pcUuid    CB entry or actor, or "" for none/manual.
  * @property {string} pcName    Manual name, used while `pcUuid` is empty.
  * @property {string} templateId
  * @property {DraftBar[]} bars
@@ -112,12 +112,12 @@ export class TrackerForm extends HandlebarsApplicationMixin(ApplicationV2) {
     const context = await super._prepareContext(options);
     const isEdit = Boolean(this.#trackerId);
     const d = this.#draft;
-    const [npcs, pcs] = await Promise.all([CampaignBuilderBridge.npcs(), CampaignBuilderBridge.pcs()]);
+    const [npcs, pcs] = await Promise.all([EntrySource.npcs(), EntrySource.pcs()]);
     const npcChoices = TrackerForm.#choices(npcs);
     const pcChoices = TrackerForm.#choices(pcs);
     // Keep a PC that is no longer listed selectable, so editing does not silently drop it.
     if (d.pcUuid && !pcChoices.some(c => c.value === d.pcUuid)) {
-      const entry = await CampaignBuilderBridge.resolve(d.pcUuid);
+      const entry = await EntrySource.resolve(d.pcUuid);
       pcChoices.unshift({ value: d.pcUuid, label: entry?.name ?? d.pcUuid });
     }
     if (!isEdit && !this.#restored && npcChoices.length) {
@@ -127,8 +127,8 @@ export class TrackerForm extends HandlebarsApplicationMixin(ApplicationV2) {
     const empty = !isEdit && npcChoices.length === 0;
     let npcLabel = "";
     if (isEdit && d.npcUuid) {
-      const entry = await CampaignBuilderBridge.resolve(d.npcUuid);
-      npcLabel = entry ? TrackerForm.#label(entry.name, CampaignBuilderBridge.isOrganization(entry)) : "";
+      const entry = await EntrySource.resolve(d.npcUuid);
+      npcLabel = entry ? TrackerForm.#label(entry.name, EntrySource.isOrganization(entry)) : "";
     }
 
     return Object.assign(context, {
@@ -152,7 +152,8 @@ export class TrackerForm extends HandlebarsApplicationMixin(ApplicationV2) {
       maxBars: LIMITS.MAX_BARS,
       cannotAdd: d.bars.length >= LIMITS.MAX_BARS,
       cannotRemove: d.bars.length <= 1,
-      noEntries: empty
+      noEntries: empty,
+      noEntriesKey: `${I18N_PREFIX}.Form.${EntrySource.usesCampaignBuilder ? "noEntries" : "noActors"}`
     });
   }
 

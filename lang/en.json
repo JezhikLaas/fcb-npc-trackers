@@ -77,7 +77,8 @@
       "customName": "— own name —",
       "npcNamePlaceholder": "Own name, e.g. Gulfport Authorities",
       "pcNamePlaceholder": "Own name, e.g. Party",
-      "organization": "Organization"
+      "organization": "Organization",
+      "noActors": "No actors without a player owner found. You can still type an own name, or press “Refresh list” after creating actors."
     },
     "Export": {
       "done": "History of {npc} ({trackers} trackers) written to the field “{field}”.",
@@ -86,7 +87,9 @@
       "manualNpc": "This NPC is only a name, not a Campaign Builder entry, so there is no field to write to.",
       "npcMissing": "The NPC's Campaign Builder entry no longer exists.",
       "footer": "Transferred from the NPC trackers on {date}. This field is overwritten on every transfer.",
-      "noPc": "Without player character"
+      "noPc": "Without player character",
+      "needsCampaignBuilder": "Transferring the history needs the World & Campaign Builder.",
+      "actorNpc": "This NPC is an actor, not a Campaign Builder entry, so there is no field to write to."
     },
     "Settings": {
       "logTime": {

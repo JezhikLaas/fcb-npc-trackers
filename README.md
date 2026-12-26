@@ -1,15 +1,17 @@
-# Campaign Builder: NPC Trackers
+# NPC Trackers
 
-A Foundry VTT module for the [World & Campaign Builder](https://github.com/dovrosenberg/fvtt-campaign-builder)
-that lets the GM track **how an NPC feels about a player character** – quickly, on the fly,
+A Foundry VTT module that lets the GM track **how an NPC feels about a player character** – quickly, on the fly,
 and prepared ahead of a session.
+
+It works with any system, on its own or together with the
+[World & Campaign Builder](https://github.com/dovrosenberg/fvtt-campaign-builder).
 
 At a feast, Arno Pearl meets Aurelia von Halm. Depending on how the player roleplays and rolls,
 her **sympathy** and **antipathy** towards Arno rise or fall. One click on a box changes the value,
 and an optional note records why.
 The module does not automate anything based on dice rolls; it is simply meant as a note-taking tool for the GM.
 
-> **Status:** productive (0.4). Requires Foundry VTT v14 and World & Campaign Builder 1.10.1 or newer.
+> **Status:** productive (0.7). Requires Foundry VTT v14. The World & Campaign Builder (1.10.1 or newer) is optional.
 
 ## Installation
 
@@ -20,10 +22,21 @@ of the latest release into the field at the bottom and click **Install**:
 https://github.com/JezhikLaas/fcb-npc-trackers/releases/latest/download/module.json
 ```
 
-Then enable **Campaign Builder: NPC Trackers** in your world.
+Then enable **NPC Trackers** in your world.
 
 ## AI Info
 This module has been developed with the help of Claude Code.
+
+## With and without the Campaign Builder
+
+| | With the Campaign Builder | Without it |
+|---|---|---|
+| NPCs to choose from | its characters and organizations | the world's actors without a player owner |
+| Player characters | its PC entries | the world's actors with a player owner |
+| Own free-text names | yes | yes |
+| Transfer of the history | into an entry field | not available |
+
+Trackers keep their NPC and character when you switch the Campaign Builder on or off.
 
 ## Using it
 
@@ -55,7 +68,7 @@ Campaign Builder entry (see *Transfer to the Campaign Builder* below).
 
 ## Transfer to the Campaign Builder
 
-The history can be written into a custom field of the NPC's Campaign Builder entry, so it stays with the NPC.
+Needs the Campaign Builder. The history can be written into a custom field of the NPC's Campaign Builder entry, so it stays with the NPC.
 
 1. In the Campaign Builder settings, add a custom field of type **Editor** for characters, e.g. *Relationships*.
    Only editor fields keep the formatting, so other field types are not offered.
@@ -81,28 +94,34 @@ a field of its own. An error is shown when no field is chosen, the chosen field 
 
 ```js
 const api = game.modules.get("fcb-npc-trackers").api;
-const cb = game.modules.get("campaign-builder").api;
 
-const [npc] = cb.getEntries(cb.TOPICS.Character);
-const [pc] = cb.getEntries(cb.TOPICS.PC);
-
-const tracker = await api.createTracker({ npcUuid: npc.uuid, pcUuid: pc.uuid });
-await api.setValue(tracker.id, tracker.bars[0].id, 3, "Complimented her dress");
-api.openPanel({ npcUuid: npc.uuid });
-
-// NPC and PC need not exist in the Campaign Builder: free-text names work as well
+// NPC and PC: uuid of an actor or Campaign Builder entry, or a free-text name
+const tracker = await api.createTracker({ npcUuid: npcActor.uuid, pcUuid: pcActor.uuid });
 await api.createTracker({ npcName: "Gulfport Authorities", pcName: "Party" });
 
-// Write the history of all trackers of an NPC into the configured Campaign Builder field
-await api.exportHistory(npc.uuid);
+await api.setValue(tracker.id, tracker.bars[0].id, 3, "Complimented her dress");
+api.openPanel({ npcUuid: npcActor.uuid });
 
 // Move a tracker before (or, with true, after) another one
 await api.moveTracker(trackerA.id, trackerB.id, false);
+
+// Campaign Builder only: write an NPC's history into the configured field
+await api.exportHistory(npcEntryUuid);
+```
+
+### Reading trackers from other modules
+
+These two work on every client and need no knowledge of where NPCs and characters come from:
+
+```js
+const npcs = await api.listNpcs();               // [{ key, name }]
+const trackers = await api.trackersFor({ npcKey: npcs[0].key, actorUuid: actor.uuid });
+// [{ id, personal, bars: [{ label, value, steps }] }] – group trackers have personal: false
 ```
 
 ## Notes
 
-- An NPC or PC is either a Campaign Builder entry (`npcUuid` / `pcUuid`) or a free-text name (`npcName` / `pcName`, e.g. the whole party). On the NPC side the entry may be a character or an organization. A uuid always wins over a name; trackers with a manual NPC get their own entry in the panel's NPC filter.
+- An NPC or PC is either a document – actor or Campaign Builder entry – (`npcUuid` / `pcUuid`) or a free-text name (`npcName` / `pcName`, e.g. the whole party). On the NPC side the entry may be a character or an organization. A uuid always wins over a name; trackers with a manual NPC get their own entry in the panel's NPC filter.
 - Tracker data is stored in a world setting (the Campaign Builder keeps its entries in compendium packs).
   Like every world setting it is technically readable by all connected clients; the module's interface is GM only.
 - A Campaign Builder setting export does not include the trackers (the transferred history in an entry field does).

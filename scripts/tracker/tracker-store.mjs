@@ -4,7 +4,7 @@
  * @module tracker/tracker-store
  */
 import { DEFAULT_TEMPLATE_ID, HOOKS, I18N_PREFIX, LIMITS, UNDO_SECONDS } from "../constants.mjs";
-import { CampaignBuilderBridge } from "../integration/campaign-builder-bridge.mjs";
+import { EntrySource } from "../integration/entry-source.mjs";
 import { ModuleSettings } from "../settings.mjs";
 import { TrackerMath } from "./tracker-math.mjs";
 import { TrackerTemplates } from "./tracker-templates.mjs";
@@ -56,7 +56,7 @@ export class TrackerStore {
   /**
    * Create a tracker from a template.
    * @param {object} options
-   * @param {string} [options.npcUuid]  CB entry of the NPC. Either this or `npcName` is required.
+   * @param {string} [options.npcUuid]  CB entry or actor of the NPC. Either this or `npcName` is required.
    * @param {string} [options.npcName]  Manual NPC name, used when there is no `npcUuid`.
    * @param {string|null} [options.pcUuid]
    * @param {string} [options.pcName]  Manual PC name, used when there is no `pcUuid`.
@@ -85,7 +85,7 @@ export class TrackerStore {
   /**
    * Create a tracker with explicitly given bars (the create dialog).
    * @param {object} options
-   * @param {string} [options.npcUuid]  CB entry of the NPC. Either this or `npcName` is required.
+   * @param {string} [options.npcUuid]  CB entry or actor of the NPC. Either this or `npcName` is required.
    * @param {string} [options.npcName]  Manual NPC name, used when there is no `npcUuid`.
    * @param {string|null} [options.pcUuid]
    * @param {string} [options.pcName]  Manual PC name, used when there is no `pcUuid`.
@@ -291,7 +291,7 @@ export class TrackerStore {
   }
 
   /**
-   * Find trackers whose NPC or PC page no longer exists in the Campaign Builder (manual names are never orphaned).
+   * Find trackers whose NPC or PC page no longer exists (manual names are never orphaned).
    * Nothing is changed or removed.
    * @returns {Promise<Map<string, {npcMissing: boolean, pcMissing: boolean}>>}  Keyed by tracker id; only broken trackers.
    */
@@ -299,8 +299,8 @@ export class TrackerStore {
     const orphans = new Map();
     for (const tracker of TrackerStore.list()) {
       const [npc, pc] = await Promise.all([
-        tracker.npcUuid ? CampaignBuilderBridge.resolve(tracker.npcUuid) : Promise.resolve(true),
-        tracker.pcUuid ? CampaignBuilderBridge.resolve(tracker.pcUuid) : Promise.resolve(true)
+        tracker.npcUuid ? EntrySource.resolve(tracker.npcUuid) : Promise.resolve(true),
+        tracker.pcUuid ? EntrySource.resolve(tracker.pcUuid) : Promise.resolve(true)
       ]);
       if (!npc || !pc) orphans.set(tracker.id, { npcMissing: !npc, pcMissing: !pc });
     }

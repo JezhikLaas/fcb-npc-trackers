@@ -4,7 +4,7 @@ Notes for Claude (and every other human or AI contributor) working on this modul
 
 ## What this module does
 
-Foundry VTT module for the **World & Campaign Builder** (`campaign-builder`, "CB").
+Foundry VTT module ("NPC Trackers"), usable alone or with the **World & Campaign Builder** (`campaign-builder`, "CB").
 It lets the GM define **relationship trackers** between an NPC and a player character
 on the fly, e.g. *Aurelia von Halm ↔ Arno Pearl* with the bars **Sympathy** and
 **Antipathy**, 5 steps each. Bars stand side by side, fill from bottom to top, and a
@@ -49,7 +49,7 @@ Requirements (agreed with the maintainer):
 ## Target platform
 
 - Foundry VTT **v14** (`compatibility.minimum` 14, verified 14.370).
-- Campaign Builder ≥ 1.10.1 (first release flagged v14-compatible); `requires` in `module.json`.
+- Campaign Builder ≥ 1.10.1 (first release flagged v14-compatible); optional (`recommends` in `module.json`).
 
 ## Coding conventions
 
@@ -79,6 +79,11 @@ Requirements (agreed with the maintainer):
 
 ## NPC / PC identity
 
+`integration/entry-source.mjs` (`EntrySource`) decides where entries come from: CB entries while the CB is active,
+otherwise world actors (NPC = no player owner, PC = player owner). Stored uuids may be of either kind; always read
+them through `EntrySource`. Other modules (Bazaar & Barter) use only `api.listNpcs()` / `api.trackersFor()`; the
+matching rules are pure in `tracker/tracker-query.mjs`. Keep these two signatures stable.
+
 An NPC or PC is a CB entry (`npcUuid`/`pcUuid`) or a manual name (`npcName`/`pcName`); a uuid always wins and clears the name. Never compare `npcUuid`/`pcUuid` directly for grouping or filtering: use `TrackerMath.npcKey(tracker)` / `TrackerMath.pcKey(tracker)` (uuid, or `name:<text>` for manual names). The panel has an NPC and a PC filter side by side (combined with AND). Manual names are never orphans (`findOrphans` skips them) and never go through the bridge.
 The NPC side may also be a CB **organization** (topic `Organization`, fallback 3): `CampaignBuilderBridge.npcs()` lists
 characters and organizations (`EntryRef.organization`), `isOrganization(entry)` tells them apart. Same rules as NPCs;
@@ -87,7 +92,7 @@ the UI marks them "(Organization)" / icon. Field names stay `npc*`.
 ## Layout
 
 ```
-module.json                     manifest (requires campaign-builder)
+module.json                     manifest (recommends campaign-builder)
 package.json                    dev tooling only (npm test), never shipped logic
 scripts/
   main.mjs                      entry point: hook registration + public API, no logic

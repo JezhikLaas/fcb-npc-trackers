@@ -2,14 +2,15 @@
  * Entry point. Registers hooks only; all logic lives in dedicated classes.
  * @module main
  */
-import { MODULE_ID, UPSTREAM } from "./constants.mjs";
+import { MODULE_ID } from "./constants.mjs";
 import { Logger } from "./logger.mjs";
 import { ModuleSettings } from "./settings.mjs";
-import { CampaignBuilderBridge } from "./integration/campaign-builder-bridge.mjs";
+import { EntrySource } from "./integration/entry-source.mjs";
 import { EntryPoints } from "./entry-points.mjs";
 import { TrackerForm } from "./apps/tracker-form.mjs";
 import { TrackerPanel } from "./apps/tracker-panel.mjs";
 import { TrackerMath } from "./tracker/tracker-math.mjs";
+import { TrackerQuery } from "./tracker/tracker-query.mjs";
 import { TrackerStore } from "./tracker/tracker-store.mjs";
 import { TrackerTemplates } from "./tracker/tracker-templates.mjs";
 import { HistoryExport } from "./tracker/history-export.mjs";
@@ -62,6 +63,44 @@ class TrackerApi {
    */
   get(trackerId) {
     return TrackerStore.get(trackerId);
+  }
+
+  /**
+   * NPCs that have at least one tracker. Readable by every client.
+   * @returns {Promise<{key: string, name: string}[]>}  `key` is stable and accepted by `trackersFor`.
+   */
+  async listNpcs() {
+    const npcs = new Map();
+    for (const tracker of TrackerStore.list()) {
+      const key = TrackerMath.npcKey(tracker);
+      if (!key || npcs.has(key)) continue;
+      const name = tracker.npcName || (await EntrySource.resolve(tracker.npcUuid))?.name || key;
+      npcs.set(key, name);
+    }
+    return [...npcs].map(([key, name]) => ({ key, name })).sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang));
+  }
+
+  /**
+   * What an NPC feels: the group's trackers and, for an actor, that character's own. Readable by
+   * every client; bar labels come localized.
+   * @param {object} query
+   * @param {string} query.npcKey            Key from `listNpcs`.
+   * @param {string|null} [query.actorUuid]  The player character asked about.
+   * @returns {Promise<{id: string, personal: boolean, bars: {label: string, value: number, steps: number}[]}[]>}
+   */
+  async trackersFor({ npcKey, actorUuid = null }) {
+    const actor = actorUuid ? await EntrySource.resolve(actorUuid) : null;
+    const result = [];
+    for (const tracker of TrackerStore.list()) {
+      if (TrackerMath.npcKey(tracker) !== npcKey) continue;
+      const doc = tracker.pcUuid ? await EntrySource.resolve(tracker.pcUuid) : null;
+      const pc = doc ? { actorUuid: EntrySource.actorUuid(doc), name: doc.name } : null;
+      const relation = TrackerQuery.relation(tracker, actor, pc);
+      if (!relation) continue;
+      const bars = tracker.bars.map(b => ({ label: game.i18n.localize(b.label), value: b.value, steps: b.steps }));
+      result.push({ id: tracker.id, personal: relation === "personal", bars });
+    }
+    return result;
   }
 
   /**
@@ -185,10 +224,6 @@ Hooks.once("init", () => {
 
 Hooks.once("ready", () => {
   if (!game.user.isGM) return;
-  ModuleSettings.refreshExportFieldChoices();
-  if (!CampaignBuilderBridge.isActive) {
-    Logger.warn(`Inactive: requires the "${UPSTREAM.CAMPAIGN_BUILDER_ID}" module.`);
-    return;
-  }
+  if (EntrySource.usesCampaignBuilder) ModuleSettings.refreshExportFieldChoices();
   Logger.info(`Ready (${TrackerStore.list().length} trackers).`);
 });

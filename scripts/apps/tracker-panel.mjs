@@ -5,7 +5,7 @@
  */
 import { HOOKS, I18N_PREFIX, MODULE_ID, TEMPLATES, UNDO_SECONDS } from "../constants.mjs";
 import { Logger } from "../logger.mjs";
-import { CampaignBuilderBridge } from "../integration/campaign-builder-bridge.mjs";
+import { EntrySource } from "../integration/entry-source.mjs";
 import { TrackerMath } from "../tracker/tracker-math.mjs";
 import { TrackerStore } from "../tracker/tracker-store.mjs";
 import { LogTimeFormat } from "../tracker/log-time-format.mjs";
@@ -283,14 +283,14 @@ export class TrackerPanel extends HandlebarsApplicationMixin(ApplicationV2) {
       [...wanted]
         .filter(uuid => !this.#names.has(uuid))
         .map(async uuid => {
-          const entry = await CampaignBuilderBridge.resolve(uuid);
+          const entry = await EntrySource.resolve(uuid);
           this.#names.set(
             uuid,
             entry
               ? {
                   name: entry.name,
-                  playerName: CampaignBuilderBridge.playerName(entry),
-                  organization: CampaignBuilderBridge.isOrganization(entry)
+                  playerName: EntrySource.playerName(entry),
+                  organization: EntrySource.isOrganization(entry)
                 }
               : null
           );
@@ -355,7 +355,8 @@ export class TrackerPanel extends HandlebarsApplicationMixin(ApplicationV2) {
       npcName: this.#who(tracker.npcUuid, tracker.npcName, "missingNpc"),
       npcMissing: Boolean(tracker.npcUuid) && this.#names.get(tracker.npcUuid) == null,
       npcOrganization: Boolean(tracker.npcUuid) && this.#names.get(tracker.npcUuid)?.organization === true,
-      canExport: Boolean(tracker.npcUuid),
+      // Only Campaign Builder entries have a field to write the history to.
+      canExport: EntrySource.usesCampaignBuilder && Boolean(tracker.npcUuid) && !tracker.npcUuid.startsWith("Actor."),
       hasPc: Boolean(tracker.pcUuid || tracker.pcName),
       pcName: this.#who(tracker.pcUuid, tracker.pcName, "missingPc"),
       pcMissing: Boolean(tracker.pcUuid) && this.#names.get(tracker.pcUuid) == null,
