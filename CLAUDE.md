@@ -46,6 +46,12 @@ Requirements (agreed with the maintainer):
 - Do not use jQuery, `Application` (v1), `FormApplication` or `Dialog` (v1).
 - Do not delete trackers automatically (orphans are reported, the GM decides).
 
+## Corporate identity (binding)
+
+`styles/domla.css` and `assets/fonts/` are byte-identical to `bazaar-and-barter` and `hearth-and-host`.
+`npc-trackers.css` uses the `--domla-*` variables only (bar colours excepted). Windows and dialogs carry
+the class `domla`. Change the shared look in all modules together.
+
 ## Target platform
 
 - Foundry VTT **v14** (`compatibility.minimum` 14, verified 14.370).
@@ -115,7 +121,8 @@ scripts/
     tracker-panel.mjs           TrackerPanel: session panel (cards, log, notes, undo notice)
     tracker-form.mjs            TrackerForm: create / edit dialog (bars editable)
 lang/                           en.json, de.json
-styles/                         npc-trackers.css
+styles/                         domla.css (shared look), npc-trackers.css
+assets/fonts/                   Cinzel (OFL), shared with the other Domla modules
 templates/                      tracker-panel.hbs, tracker-card.hbs (partial), tracker-form.hbs
 tests/                          node:test unit tests for pure logic
 ```

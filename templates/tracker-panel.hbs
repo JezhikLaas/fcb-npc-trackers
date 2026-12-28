@@ -6,7 +6,7 @@
   <select name="filterPc" aria-label="{{localize 'FCB_NPC_TRACKERS.Panel.filterPc'}}">
     {{selectOptions pcChoices selected=filterPc valueAttr="value" labelAttr="label" blank=allPcLabel}}
   </select>
-  <button type="button" data-action="addTracker">
+  <button type="button" class="domla-primary" data-action="addTracker">
     <i class="fa-solid fa-plus" inert></i> {{localize "FCB_NPC_TRACKERS.Panel.new"}}
   </button>
 </header>
@@ -36,4 +36,6 @@
     </button>
   </footer>
 {{/if}}
+
+<p class="domla-credit">{{localize "FCB_NPC_TRACKERS.Panel.credit"}} <a href="{{localize "FCB_NPC_TRACKERS.Panel.creditUrl"}}" target="_blank" rel="noopener">Domla Foundry Hosting</a></p>
 </div>

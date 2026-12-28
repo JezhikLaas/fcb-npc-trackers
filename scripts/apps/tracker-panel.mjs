@@ -50,7 +50,7 @@ export class TrackerPanel extends HandlebarsApplicationMixin(ApplicationV2) {
   /** @override */
   static DEFAULT_OPTIONS = {
     id: `${MODULE_ID}-panel`,
-    classes: ["fcb-npc-trackers", "fcb-npc-trackers-panel"],
+    classes: ["domla", "fcb-npc-trackers", "fcb-npc-trackers-panel"],
     window: {
       title: `${I18N_PREFIX}.Panel.title`,
       icon: "fa-solid fa-people-arrows",
@@ -466,6 +466,7 @@ export class TrackerPanel extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onRemoveLogEntry(_event, target) {
     const { trackerId, logId } = target.dataset;
     const ok = await foundry.applications.api.DialogV2.confirm({
+      classes: ["domla"],
       window: { title: `${I18N_PREFIX}.Card.removeEntry` },
       content: `<p>${game.i18n.localize(`${I18N_PREFIX}.Card.removeEntryConfirm`)}</p>`,
       rejectClose: false

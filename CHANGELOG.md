@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0 - 2026-12-28
+
+- **Shared Domla look**: panel, tracker cards, create/edit dialog and confirmation now match the shop and tavern modules (heading font, colours for light and dark theme, window header, card and section style).
+- The panel names Domla Foundry Hosting at the bottom, like the shop and tavern modules.
+
 ## 0.7.0 - 2026-12-26
 
 - **The Campaign Builder is optional**: without it, NPCs and player characters are chosen from the world's actors (or entered as own names). The module is now called "NPC Trackers"; its id and your trackers stay as they are.

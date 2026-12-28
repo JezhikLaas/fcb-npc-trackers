@@ -21,6 +21,8 @@
       "title": "NPC trackers"
     },
     "Panel": {
+      "credit": "A module by",
+      "creditUrl": "https://foundry.domla.de/en",
       "title": "NPC Trackers",
       "new": "New tracker",
       "filter": "Filter by NPC",
@@ -53,6 +55,8 @@
       "expand": "Expand"
     },
     "Form": {
+      "sectionTracker": "Relationship",
+      "sectionBars": "Bars",
       "titleCreate": "New tracker",
       "titleEdit": "Edit tracker",
       "npc": "NPC / Organization",

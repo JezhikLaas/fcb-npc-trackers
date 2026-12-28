@@ -1,16 +1,15 @@
 /* Campaign Builder: NPC Trackers – styles.
- * All classes are prefixed fcb-npc-trackers. Colors come from Foundry's CSS variables where possible. */
+ * All classes are prefixed fcb-npc-trackers. Theme colours and the heading font come from the shared
+ * styles/domla.css (--domla-*); only the bar colours are chosen by the GM. */
 
 .fcb-npc-trackers {
   --fcb-npc-trackers-box-height: 20px;
-  --fcb-npc-trackers-border: var(--color-border-dark-4, #555);
-  --fcb-npc-trackers-muted: var(--color-text-subtle, #888);
 }
 
 /* ---------- Panel ---------- */
 
 .fcb-npc-trackers-panel .window-content {
-  padding: 8px;
+  padding: 0.75rem;
   gap: 8px;
   overflow: hidden;
 }
@@ -28,6 +27,8 @@
   gap: 8px;
   align-items: center;
   flex: 0 0 auto;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--domla-line);
 }
 
 .fcb-npc-trackers-panel__header select {
@@ -52,12 +53,15 @@
 
 .fcb-npc-trackers-panel__empty {
   text-align: center;
-  margin: 24px 0;
+  margin: 0;
+  padding: 1.5rem 1rem;
 }
 
 .fcb-npc-trackers-panel__aside > summary {
   cursor: pointer;
-  color: var(--fcb-npc-trackers-muted);
+  font-family: var(--domla-font), serif;
+  font-weight: 700;
+  color: var(--domla-heading);
   margin: 4px 0 8px;
 }
 
@@ -72,9 +76,9 @@
   align-items: center;
   justify-content: space-between;
   padding: 6px 8px;
-  border: 1px solid var(--fcb-npc-trackers-border);
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.15);
+  border: 1px solid var(--domla-line);
+  border-radius: 6px;
+  background: var(--domla-surface);
 }
 
 .fcb-npc-trackers-panel__undo button {
@@ -86,10 +90,10 @@
 /* ---------- Card ---------- */
 
 .fcb-npc-trackers-card {
-  border: 1px solid var(--fcb-npc-trackers-border);
+  border: 1px solid var(--domla-line);
   border-radius: 6px;
-  padding: 6px 8px 8px;
-  background: rgba(0, 0, 0, 0.08);
+  padding: 0.5rem 0.6rem 0.6rem;
+  background: var(--domla-surface);
   /* Lets the layout below react to the width of the card (= window width), not of the viewport. */
   container-type: inline-size;
 }
@@ -103,7 +107,9 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 0.5rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--domla-line);
 }
 
 .fcb-npc-trackers-card__header[draggable] {
@@ -112,6 +118,8 @@
 
 .fcb-npc-trackers-card.is-collapsed .fcb-npc-trackers-card__header {
   margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
 }
 
 .fcb-npc-trackers-card.is-collapsed {
@@ -124,11 +132,11 @@
 
 /* Drop marker: a line above or below the target card. */
 .fcb-npc-trackers-card.is-drop-before {
-  box-shadow: 0 -3px 0 0 var(--color-warm-2, #ff6400);
+  box-shadow: 0 -3px 0 0 var(--domla-accent);
 }
 
 .fcb-npc-trackers-card.is-drop-after {
-  box-shadow: 0 3px 0 0 var(--color-warm-2, #ff6400);
+  box-shadow: 0 3px 0 0 var(--domla-accent);
 }
 
 .fcb-npc-trackers-card__toggle {
@@ -152,13 +160,27 @@
   min-width: 0;
 }
 
+.fcb-npc-trackers-card__npc,
+.fcb-npc-trackers-card__pc {
+  font-family: var(--domla-font), serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--domla-heading);
+}
+
+.fcb-npc-trackers-card__org,
+.fcb-npc-trackers-card__title > .fa-arrows-left-right {
+  color: var(--domla-accent);
+}
+
 .fcb-npc-trackers-card__subtitle {
+  font-style: italic;
   font-weight: normal;
-  color: var(--fcb-npc-trackers-muted);
+  opacity: 0.75;
 }
 
 .fcb-npc-trackers-card .is-missing {
-  color: var(--color-level-error, #c0504d);
+  color: var(--domla-warn);
   font-style: italic;
 }
 
@@ -209,7 +231,7 @@
   text-align: center;
   line-height: 1.15;
   font-size: var(--font-size-12, 12px);
-  color: var(--fcb-npc-trackers-muted);
+  opacity: 0.75;
 }
 
 /* Boxes sit at the bottom so that bars with different step counts share one baseline
@@ -227,7 +249,7 @@
   min-height: 0;
   padding: 0;
   margin: 0;
-  border: 1px solid var(--fcb-npc-trackers-border);
+  border: 1px solid var(--domla-line);
   border-radius: 3px;
   background: transparent;
   box-shadow: none;
@@ -284,7 +306,7 @@
 }
 
 .fcb-npc-trackers-log-entry__time {
-  color: var(--fcb-npc-trackers-muted);
+  opacity: 0.75;
   font-variant-numeric: tabular-nums;
 }
 
@@ -359,15 +381,30 @@
   min-width: 12em;
 }
 
+.fcb-npc-trackers-form fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.fcb-npc-trackers-form__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
 .fcb-npc-trackers-form__bars {
   width: 100%;
-  margin: 8px 0;
+  margin: 0;
+  border: none;
+  background: none;
 }
 
 .fcb-npc-trackers-form__bars th {
   text-align: left;
   font-weight: normal;
-  color: var(--fcb-npc-trackers-muted);
+  opacity: 0.75;
 }
 
 .fcb-npc-trackers-form__bars input[type="number"] {
@@ -377,4 +414,16 @@
 .fcb-npc-trackers-form__bars input[type="color"] {
   width: 3em;
   padding: 0 2px;
+}
+
+.fcb-npc-trackers-form__root {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.fcb-npc-trackers-panel .domla-credit {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
 }

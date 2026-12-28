@@ -64,7 +64,7 @@ export class TrackerForm extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: `${MODULE_ID}-form`,
     tag: "form",
-    classes: ["fcb-npc-trackers", "fcb-npc-trackers-form"],
+    classes: ["domla", "fcb-npc-trackers", "fcb-npc-trackers-form"],
     window: {
       icon: "fa-solid fa-people-arrows",
       contentClasses: ["standard-form"]

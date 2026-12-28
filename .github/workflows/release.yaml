@@ -39,7 +39,7 @@ jobs:
       - name: Package
         run: |
           extras=$(ls README.md CHANGELOG.md LICENSE 2>/dev/null || true)
-          zip -r module.zip module.json scripts templates lang styles $extras
+          zip -r module.zip module.json scripts templates lang styles assets $extras
 
       - uses: softprops/action-gh-release@v2
         with:

@@ -21,6 +21,8 @@
       "title": "NSC-Tracker"
     },
     "Panel": {
+      "credit": "Ein Modul von",
+      "creditUrl": "https://foundry.domla.de/",
       "title": "NSC-Tracker",
       "new": "Neuer Tracker",
       "filter": "Nach NSC filtern",
@@ -53,6 +55,8 @@
       "expand": "Ausklappen"
     },
     "Form": {
+      "sectionTracker": "Beziehung",
+      "sectionBars": "Balken",
       "titleCreate": "Neuer Tracker",
       "titleEdit": "Tracker bearbeiten",
       "npc": "NSC / Organisation",
