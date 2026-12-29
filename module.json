@@ -2,7 +2,7 @@
   "id": "fcb-npc-trackers",
   "title": "NPC Trackers",
   "description": "Quick, freely definable relationship trackers (e.g. sympathy and antipathy with any number of steps) between NPCs and player characters, with or without the World & Campaign Builder.",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.371",

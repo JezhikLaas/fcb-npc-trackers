@@ -12,10 +12,11 @@
       }
     },
     "Errors": {
-      "gmOnly": "Nur die SL kann Tracker ändern."
+      "gmOnly": "Nur die SL kann Tracker ändern.",
+      "folderDepth": "Ordner lassen sich nicht tiefer verschachteln."
     },
     "Keybindings": {
-      "openPanel": "Tracker-Panel öffnen oder schließen"
+      "openPanel": "Zuletzt benutzten Tracker-Stack öffnen oder schließen"
     },
     "SceneControl": {
       "title": "NSC-Tracker"
@@ -52,7 +53,8 @@
       "worldDate": "{day}. {month} {year}, {time}",
       "worldDateNoMonth": "Tag {day}, Jahr {year}, {time}",
       "collapse": "Einklappen",
-      "expand": "Ausklappen"
+      "expand": "Ausklappen",
+      "transfer": "In anderen Stack verschieben oder kopieren"
     },
     "Form": {
       "sectionTracker": "Beziehung",
@@ -119,6 +121,35 @@
         "oldestFirst": "Älteste zuerst",
         "newestFirst": "Neueste zuerst"
       }
+    },
+    "Directory": {
+      "title": "NSC-Tracker",
+      "search": "Stacks suchen…",
+      "collapseAll": "Alle Ordner zuklappen",
+      "empty": "Noch keine Stacks. Lege einen mit „Neuer Stack“ an."
+    },
+    "Stack": {
+      "create": "Neuer Stack",
+      "rename": "Stack umbenennen",
+      "delete": "Stack löschen",
+      "deleteConfirm": "Stack „{name}“ mit {count} Tracker(n) und deren Verlauf löschen? Das lässt sich nicht rückgängig machen.",
+      "unnamed": "Unbenannt",
+      "active": "Aktiver Stack: seine Werte zählen für andere Module zuerst",
+      "setActive": "Als aktiven Stack setzen",
+      "target": "Ziel-Stack",
+      "move": "Verschieben",
+      "copy": "Kopieren",
+      "noOther": "Es gibt noch keinen anderen Stack."
+    },
+    "Folder": {
+      "create": "Neuer Ordner",
+      "edit": "Ordner bearbeiten",
+      "color": "Farbe",
+      "unnamed": "Neuer Ordner",
+      "remove": "Ordner auflösen",
+      "removeConfirm": "Ordner „{name}“ auflösen? Sein Inhalt rückt eine Ebene nach oben.",
+      "deleteAll": "Ordner mit Inhalt löschen",
+      "deleteAllConfirm": "Ordner „{name}“ mit allen Unterordnern, Stacks und Trackern löschen? Das lässt sich nicht rückgängig machen."
     }
   }
 }

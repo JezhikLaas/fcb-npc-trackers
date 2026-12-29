@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { HistoryHtml } from "../scripts/tracker/history-html.mjs";
@@ -82,4 +83,11 @@ describe("HistoryHtml.build", () => {
     const html = HistoryHtml.build([{ title: "Party", bars: [], entries: [] }], { noChanges: "None", footer: "" });
     assert.equal(html, "<h3>Party</h3><p><em>None</em></p>");
   });
+});
+
+test("a stack name is written once above its trackers", () => {
+  const section = (group, title) => ({ group, title, bars: [], entries: [] });
+  const html = HistoryHtml.build([section("A", "x"), section("A", "y"), section("B<", "z")], { noChanges: "-", footer: "" });
+  assert.equal(html.match(/<h2>/g).length, 2);
+  assert.ok(html.includes("<h2>B&lt;</h2>"));
 });

@@ -2,13 +2,16 @@
  * Entry point. Registers hooks only; all logic lives in dedicated classes.
  * @module main
  */
-import { MODULE_ID } from "./constants.mjs";
+import { HOOKS, MODULE_ID } from "./constants.mjs";
 import { Logger } from "./logger.mjs";
 import { ModuleSettings } from "./settings.mjs";
 import { EntrySource } from "./integration/entry-source.mjs";
 import { EntryPoints } from "./entry-points.mjs";
 import { TrackerForm } from "./apps/tracker-form.mjs";
 import { TrackerPanel } from "./apps/tracker-panel.mjs";
+import { StackDirectory } from "./apps/stack-directory.mjs";
+import { StackStore } from "./tracker/stack-store.mjs";
+import { StackTree } from "./tracker/stack-tree.mjs";
 import { TrackerMath } from "./tracker/tracker-math.mjs";
 import { TrackerQuery } from "./tracker/tracker-query.mjs";
 import { TrackerStore } from "./tracker/tracker-store.mjs";
@@ -27,17 +30,51 @@ class TrackerApi {
   TrackerTemplates = TrackerTemplates;
 
   /**
-   * Open the tracker panel (GM only).
-   * @param {{npcUuid?: string, pcUuid?: string}} [options]  Filter the list to one NPC and/or PC.
+   * Open the window of a stack (GM only). Without `stackId`: the last used stack, or the first one
+   * containing the wanted NPC / PC.
+   * @param {{stackId?: string, npcUuid?: string, pcUuid?: string}} [options]  Filter the list to one NPC and/or PC.
    * @returns {TrackerPanel|null}
    */
   openPanel(options) {
     return TrackerPanel.open(options);
   }
 
+  /** @returns {import("./tracker/stack-tree.mjs").Stack[]} All stacks in sidebar order. */
+  listStacks() {
+    return StackStore.list();
+  }
+
+  /**
+   * @param {{name?: string, folder?: string}} [data]
+   * @returns {Promise<import("./tracker/stack-tree.mjs").Stack>}
+   */
+  createStack(data) {
+    return StackStore.create(data);
+  }
+
+  /**
+   * Mark the stack whose values come first in `trackersFor`.
+   * @param {string} stackId
+   * @returns {Promise<boolean>}
+   */
+  setActiveStack(stackId) {
+    return StackStore.setActiveStack(stackId);
+  }
+
+  /**
+   * Move or copy a tracker into another stack.
+   * @param {string} trackerId
+   * @param {string} stackId
+   * @param {{copy?: boolean}} [options]
+   * @returns {Promise<boolean>}
+   */
+  toStack(trackerId, stackId, options) {
+    return TrackerStore.toStack(trackerId, stackId, options);
+  }
+
   /**
    * Open the dialog for a new tracker (GM only).
-   * @param {{npcUuid?: string, pcUuid?: string}} [options]  Preselected NPC / PC.
+   * @param {{stackId?: string, npcUuid?: string, pcUuid?: string}} [options]  Target stack, preselected NPC / PC.
    * @returns {Promise<TrackerForm>}
    */
   openCreateDialog(options) {
@@ -81,8 +118,9 @@ class TrackerApi {
   }
 
   /**
-   * What an NPC feels: the group's trackers and, for an actor, that character's own. Readable by
-   * every client; bar labels come localized.
+   * What an NPC feels: the group's trackers and, for an actor, that character's own. Trackers of the
+   * active stack come first, then the other stacks in sidebar order. Readable by every client; bar
+   * labels come localized.
    * @param {object} query
    * @param {string} query.npcKey            Key from `listNpcs`.
    * @param {string|null} [query.actorUuid]  The player character asked about.
@@ -91,7 +129,7 @@ class TrackerApi {
   async trackersFor({ npcKey, actorUuid = null }) {
     const actor = actorUuid ? await EntrySource.resolve(actorUuid) : null;
     const result = [];
-    for (const tracker of TrackerStore.list()) {
+    for (const tracker of StackTree.sortTrackers(TrackerStore.list(), StackStore.priority())) {
       if (TrackerMath.npcKey(tracker) !== npcKey) continue;
       const doc = tracker.pcUuid ? await EntrySource.resolve(tracker.pcUuid) : null;
       const pc = doc ? { actorUuid: EntrySource.actorUuid(doc), name: doc.name } : null;
@@ -218,12 +256,19 @@ class TrackerApi {
 Hooks.once("init", () => {
   ModuleSettings.register();
   EntryPoints.register();
+  StackDirectory.register();
+  Hooks.on(HOOKS.TRACKERS_UPDATED, () => {
+    StackDirectory.refresh();
+    TrackerPanel.sync();
+  });
   game.modules.get(MODULE_ID).api = new TrackerApi();
   Logger.info("Initialized.");
 });
 
-Hooks.once("ready", () => {
+Hooks.once("ready", async () => {
   if (!game.user.isGM) return;
+  // Only one GM writes, so a second one does not create a second "Unnamed" stack.
+  if (game.users.activeGM?.isSelf) await StackStore.adoptTrackers();
   if (EntrySource.usesCampaignBuilder) ModuleSettings.refreshExportFieldChoices();
   Logger.info(`Ready (${TrackerStore.list().length} trackers).`);
 });

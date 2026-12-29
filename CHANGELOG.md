@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.0 - 2026-12-29
+
+- **Tracker stacks**: trackers are grouped into named stacks. A new sidebar tab (GM only) manages stacks in folders, with search, drag & drop and right-click menus, like Foundry's own directories.
+- **One window per stack**; several can be open. The keybinding and the scene control button open the last used stack.
+- **Move or copy** a tracker, with its history, into another stack (button on the card).
+- **Active stack**: one stack is marked with a star; `trackersFor()` returns its trackers first, so shops and taverns use its values.
+- The history transfer to the Campaign Builder covers all stacks of the NPC, grouped by stack name.
+- Existing trackers are put into a stack named "Unnamed" on the first start of a GM.
+- API: `listStacks()`, `createStack()`, `setActiveStack()`, `toStack()`; `openPanel()`, `openCreateDialog()` and `createTracker()` accept `stackId`.
+
 ## 0.8.0 - 2026-12-28
 
 - **Shared Domla look**: panel, tracker cards, create/edit dialog and confirmation now match the shop and tavern modules (heading font, colours for light and dark theme, window header, card and section style).

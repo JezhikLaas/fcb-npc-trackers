@@ -29,6 +29,7 @@ import { DEFAULT_BAR_COLOR, LIMITS } from "../constants.mjs";
 /**
  * @typedef {object} Tracker
  * @property {string} id
+ * @property {string} stackId      Stack the tracker belongs to.
  * @property {string} name
  * @property {string} npcUuid      CB entry of the NPC; empty for a manual NPC.
  * @property {string} npcName      Manual NPC name, used while `npcUuid` is empty.

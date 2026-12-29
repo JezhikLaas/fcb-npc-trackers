@@ -1,5 +1,5 @@
 /**
- * Ways to open the tracker panel: a scene control button and a keybinding (GM only).
+ * Ways to open the last used stack: a scene control button and a keybinding (GM only).
  * @module entry-points
  */
 import { I18N_PREFIX, KEYBINDINGS, MODULE_ID } from "./constants.mjs";

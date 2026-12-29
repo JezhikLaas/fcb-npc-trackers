@@ -4,7 +4,7 @@
  */
 import { DEFAULT_TEMPLATE_ID, EXPORT_ORDERS, HOOKS, I18N_PREFIX, LOG_TIME_MODES, MODULE_ID, SETTINGS, UPSTREAM } from "./constants.mjs";
 import { CampaignBuilderBridge } from "./integration/campaign-builder-bridge.mjs";
-import { TemplateCollection, TrackerCollection } from "./tracker/tracker-data.mjs";
+import { StackLibrary, TemplateCollection, TrackerCollection } from "./tracker/tracker-data.mjs";
 
 export class ModuleSettings {
   /**
@@ -25,6 +25,23 @@ export class ModuleSettings {
       type: TrackerCollection,
       default: { trackers: [] },
       onChange: () => Hooks.callAll(HOOKS.TRACKERS_UPDATED)
+    });
+
+    game.settings.register(MODULE_ID, SETTINGS.LIBRARY, {
+      scope: "world",
+      config: false,
+      type: StackLibrary,
+      default: { folders: [], stacks: [], activeStack: "" },
+      onChange: () => Hooks.callAll(HOOKS.TRACKERS_UPDATED)
+    });
+
+    game.settings.register(MODULE_ID, SETTINGS.LAST_STACK, { scope: "client", config: false, type: String, default: "" });
+
+    game.settings.register(MODULE_ID, SETTINGS.EXPANDED_FOLDERS, {
+      scope: "client",
+      config: false,
+      type: Array,
+      default: []
     });
 
     game.settings.register(MODULE_ID, SETTINGS.TEMPLATES, {
@@ -177,6 +194,46 @@ export class ModuleSettings {
   /** @returns {string} Which time log entries show, one of LOG_TIME_MODES. */
   static get logTime() {
     return game.settings.get(MODULE_ID, SETTINGS.LOG_TIME);
+  }
+
+  /** @returns {import("./tracker/stack-tree.mjs").Library} Source data of folders and stacks (a copy). */
+  static get library() {
+    return game.settings.get(MODULE_ID, SETTINGS.LIBRARY).toObject();
+  }
+
+  /**
+   * @param {import("./tracker/stack-tree.mjs").Library} library
+   * @returns {Promise<object>}
+   */
+  static async setLibrary(library) {
+    return game.settings.set(MODULE_ID, SETTINGS.LIBRARY, library);
+  }
+
+  /** @returns {string} Id of the stack opened last on this client. */
+  static get lastStack() {
+    return game.settings.get(MODULE_ID, SETTINGS.LAST_STACK);
+  }
+
+  /**
+   * @param {string} stackId
+   * @returns {Promise<string>}
+   */
+  static async setLastStack(stackId) {
+    return game.settings.set(MODULE_ID, SETTINGS.LAST_STACK, stackId);
+  }
+
+  /** @returns {Set<string>} Ids of the folders opened in the sidebar (this client). */
+  static get expandedFolders() {
+    const ids = game.settings.get(MODULE_ID, SETTINGS.EXPANDED_FOLDERS);
+    return new Set(Array.isArray(ids) ? ids : []);
+  }
+
+  /**
+   * @param {Iterable<string>} ids
+   * @returns {Promise<string[]>}
+   */
+  static async setExpandedFolders(ids) {
+    return game.settings.set(MODULE_ID, SETTINGS.EXPANDED_FOLDERS, [...ids]);
   }
 
   /** @returns {import("./tracker/tracker-math.mjs").Tracker[]} Source data of all stored trackers (a copy). */

@@ -22,6 +22,7 @@
 
 /**
  * @typedef {object} HistorySection
+ * @property {string} [group]                                       Stack name; a heading of its own when it changes.
  * @property {string} title                                         Heading, usually the PC name.
  * @property {{label: string, value: number, steps: number}[]} bars Current values.
  * @property {HistoryEntry[]} entries                               Log entries in the order to render.
@@ -79,12 +80,13 @@ export class HistoryHtml {
    */
   static build(sections, { noChanges, footer }) {
     const e = HistoryHtml.escape;
-    const parts = sections.map(section => {
+    const parts = sections.map((section, i) => {
       const values = section.bars.map(b => `<strong>${e(b.label)}:</strong> ${b.value}/${b.steps}`).join(" · ");
       const list = section.entries.length
         ? `<ul>${section.entries.map(entry => HistoryHtml.#entry(entry)).join("")}</ul>`
         : `<p><em>${e(noChanges)}</em></p>`;
-      return `<h3>${e(section.title)}</h3>${values ? `<p>${values}</p>` : ""}${list}`;
+      const group = section.group && section.group !== sections[i - 1]?.group ? `<h2>${e(section.group)}</h2>` : "";
+      return `${group}<h3>${e(section.title)}</h3>${values ? `<p>${values}</p>` : ""}${list}`;
     });
     if (footer) parts.push(`<p><em>${e(footer)}</em></p>`);
     return parts.join("");

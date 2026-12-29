@@ -1,9 +1,9 @@
 /**
- * Session panel: all trackers at a glance, filterable per NPC. Click a box to set a
+ * Stack window: all trackers of one stack at a glance, filterable per NPC. One window per stack. Click a box to set a
  * value, type a note into any log entry, remove with one click (short undo).
  * @module apps/tracker-panel
  */
-import { HOOKS, I18N_PREFIX, MODULE_ID, TEMPLATES, UNDO_SECONDS } from "../constants.mjs";
+import { I18N_PREFIX, MODULE_ID, SIDEBAR_TAB, TEMPLATES, UNDO_SECONDS } from "../constants.mjs";
 import { Logger } from "../logger.mjs";
 import { EntrySource } from "../integration/entry-source.mjs";
 import { TrackerMath } from "../tracker/tracker-math.mjs";
@@ -11,6 +11,8 @@ import { TrackerStore } from "../tracker/tracker-store.mjs";
 import { LogTimeFormat } from "../tracker/log-time-format.mjs";
 import { HistoryExport } from "../tracker/history-export.mjs";
 import { ModuleSettings } from "../settings.mjs";
+import { StackStore } from "../tracker/stack-store.mjs";
+import { StackDialogs } from "./stack-dialogs.mjs";
 import { TrackerForm } from "./tracker-form.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -19,8 +21,11 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const FALLBACK_COLOR = "#888888";
 
 export class TrackerPanel extends HandlebarsApplicationMixin(ApplicationV2) {
-  /** The panel instance, kept between openings. @type {TrackerPanel|null} */
-  static #instance = null;
+  /** Windows by stack id, kept between openings. @type {Map<string, TrackerPanel>} */
+  static #instances = new Map();
+
+  /** Stack shown in this window. @type {string} */
+  #stackId;
 
   /** Key of the NPC the list is filtered to (see TrackerMath.npcKey); empty shows all. */
   #filterNpc = "";
@@ -43,13 +48,18 @@ export class TrackerPanel extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Tracker being dragged and whether it is in the "set aside" section. @type {{id: string, aside: boolean}|null} */
   #drag = null;
 
-  /** Id of the registered TRACKERS_UPDATED hook. @type {number|null} */
-  #hookId = null;
 
+  /**
+   * @param {string} stackId
+   * @param {object} [options]  ApplicationV2 options.
+   */
+  constructor(stackId, options = {}) {
+    super({ ...options, id: `${MODULE_ID}-panel-${stackId}` });
+    this.#stackId = stackId;
+  }
 
   /** @override */
   static DEFAULT_OPTIONS = {
-    id: `${MODULE_ID}-panel`,
     classes: ["domla", "fcb-npc-trackers", "fcb-npc-trackers-panel"],
     window: {
       title: `${I18N_PREFIX}.Panel.title`,
@@ -67,7 +77,9 @@ export class TrackerPanel extends HandlebarsApplicationMixin(ApplicationV2) {
       addTracker: TrackerPanel.#onAddTracker,
       editTracker: TrackerPanel.#onEditTracker,
       exportHistory: TrackerPanel.#onExportHistory,
-      toggleCollapse: TrackerPanel.#onToggleCollapse
+      toggleCollapse: TrackerPanel.#onToggleCollapse,
+      transferTracker: TrackerPanel.#onTransferTracker,
+      activateStack: TrackerPanel.#onActivateStack
     }
   };
 
@@ -81,33 +93,86 @@ export class TrackerPanel extends HandlebarsApplicationMixin(ApplicationV2) {
   };
 
   /**
-   * Open the panel (GM only), optionally filtered to one NPC and/or PC.
-   * @param {{npcUuid?: string, pcUuid?: string}} [options]  Filter the list by NPC / PC (uuid or `name:<text>`
-   *   key); an empty string clears that filter, omitting it keeps the current one.
-   * @returns {TrackerPanel|null}
+   * Open the window of a stack (GM only), optionally filtered to one NPC and/or PC.
+   * @param {{stackId?: string, npcUuid?: string, pcUuid?: string}} [options]  Without `stackId` the last
+   *   used stack is taken, or the first one containing the wanted NPC / PC. Filters: uuid or
+   *   `name:<text>` key; an empty string clears, omitting keeps the current one.
+   * @returns {TrackerPanel|null}  Null when there is no stack yet; the sidebar tab is shown instead.
    */
-  static open({ npcUuid, pcUuid } = {}) {
+  static open({ stackId, npcUuid, pcUuid } = {}) {
     if (!game.user.isGM) return null;
-    const panel = (TrackerPanel.#instance ??= new TrackerPanel());
+    const id = stackId ?? TrackerPanel.#defaultStack(npcUuid, pcUuid);
+    if (!StackStore.get(id)) {
+      ui[SIDEBAR_TAB]?.activate();
+      ui.sidebar.expand();
+      return null;
+    }
+    let panel = TrackerPanel.#instances.get(id);
+    if (!panel) {
+      // Cascade, so a second stack does not hide the first one.
+      const open = [...TrackerPanel.#instances.values()].filter(p => p.rendered).length;
+      const left = Math.max(0, (window.innerWidth - 580) / 2 + open * 32);
+      const top = Math.max(0, (window.innerHeight - 560) / 2 + open * 32);
+      panel = new TrackerPanel(id, { position: { left, top } });
+      TrackerPanel.#instances.set(id, panel);
+    }
     if (npcUuid !== undefined) panel.#filterNpc = npcUuid;
     if (pcUuid !== undefined) panel.#filterPc = pcUuid;
+    ModuleSettings.setLastStack(id);
     panel.render({ force: true });
     return panel;
   }
 
   /**
-   * Close the panel when it is open, otherwise open it.
+   * Close the window of the last used stack when it is open, otherwise open it.
    * @returns {Promise<void>|TrackerPanel|null}
    */
   static toggle() {
-    const panel = TrackerPanel.#instance;
+    const panel = TrackerPanel.#instances.get(TrackerPanel.#defaultStack());
     return panel?.rendered ? panel.close() : TrackerPanel.open();
+  }
+
+  /** Re-render all open windows after a change; windows of deleted stacks close. */
+  static sync() {
+    for (const [id, panel] of TrackerPanel.#instances) {
+      const exists = Boolean(StackStore.get(id));
+      if (!exists) TrackerPanel.#instances.delete(id);
+      if (!panel.rendered) continue;
+      if (exists) panel.render({ window: { title: panel.title } });
+      else panel.close();
+    }
+  }
+
+  /** @override */
+  get title() {
+    const title = game.i18n.localize(`${I18N_PREFIX}.Panel.title`);
+    const stack = StackStore.get(this.#stackId);
+    return stack ? `${stack.name} – ${title}` : title;
+  }
+
+  /**
+   * @param {string} [npcUuid]
+   * @param {string} [pcUuid]
+   * @returns {string}  The last used stack, else the highest priority; with a filter, one containing it.
+   */
+  static #defaultStack(npcUuid, pcUuid) {
+    const last = ModuleSettings.lastStack;
+    const ids = [...(StackStore.get(last) ? [last] : []), ...StackStore.priority()];
+    const trackers = TrackerStore.list();
+    const matches = id =>
+      trackers.some(
+        t =>
+          t.stackId === id &&
+          (!npcUuid || TrackerMath.npcKey(t) === npcUuid) &&
+          (!pcUuid || TrackerMath.pcKey(t) === pcUuid)
+      );
+    return ((npcUuid || pcUuid ? ids.find(matches) : null) ?? ids[0]) || "";
   }
 
   /** @override */
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-    const all = TrackerStore.list();
+    const all = TrackerStore.list({ stackId: this.#stackId });
     await this.#resolveNames(all);
 
     const npcChoices = this.#choices(all, TrackerMath.npcKey, this.#filterNpc, "missingNpc");
@@ -121,6 +186,7 @@ export class TrackerPanel extends HandlebarsApplicationMixin(ApplicationV2) {
     const collapsed = ModuleSettings.collapsed;
     const card = t => ({ ...this.#card(t), collapsed: collapsed.has(t.id) });
     return Object.assign(context, {
+      isActiveStack: StackStore.library.activeStack === this.#stackId,
       npcChoices,
       pcChoices,
       filterNpc: this.#filterNpc,
@@ -138,7 +204,10 @@ export class TrackerPanel extends HandlebarsApplicationMixin(ApplicationV2) {
   _onFirstRender(context, options) {
     super._onFirstRender(context, options);
     this.#names.clear();
-    this.#hookId = Hooks.on(HOOKS.TRACKERS_UPDATED, () => this.render());
+    // The window last worked in is the one the keybinding opens.
+    this.element.addEventListener("pointerdown", () => {
+      if (ModuleSettings.lastStack !== this.#stackId) ModuleSettings.setLastStack(this.#stackId);
+    });
     this.element.addEventListener("change", event => this.#onChange(event));
     this.element.addEventListener("keydown", event => {
       if (event.key === "Enter" && event.target.matches?.("input[data-note]")) event.target.blur();
@@ -229,8 +298,6 @@ export class TrackerPanel extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** @override */
   _onClose(options) {
-    if (this.#hookId !== null) Hooks.off(HOOKS.TRACKERS_UPDATED, this.#hookId);
-    this.#hookId = null;
     this.#clearUndo();
     super._onClose(options);
   }
@@ -487,7 +554,11 @@ export class TrackerPanel extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** @this {TrackerPanel} */
   static #onAddTracker() {
-    return TrackerForm.open({ npcUuid: this.#filterNpc || undefined, pcUuid: this.#filterPc || undefined });
+    return TrackerForm.open({
+      stackId: this.#stackId,
+      npcUuid: this.#filterNpc || undefined,
+      pcUuid: this.#filterPc || undefined
+    });
   }
 
   /**
@@ -531,6 +602,23 @@ export class TrackerPanel extends HandlebarsApplicationMixin(ApplicationV2) {
     else collapsed.add(trackerId);
     await TrackerPanel.#run(ModuleSettings.setCollapsed(collapsed));
     this.render();
+  }
+
+  /**
+   * Move or copy a tracker into another stack.
+   * @this {TrackerPanel}
+   * @param {PointerEvent} _event
+   * @param {HTMLElement} target  Button with `data-tracker-id`.
+   */
+  static async #onTransferTracker(_event, target) {
+    const { trackerId } = target.dataset;
+    const choice = await StackDialogs.transfer(this.#stackId);
+    if (choice) await TrackerPanel.#run(TrackerStore.toStack(trackerId, choice.stackId, { copy: choice.copy }));
+  }
+
+  /** @this {TrackerPanel} */
+  static #onActivateStack() {
+    return TrackerPanel.#run(StackStore.setActiveStack(this.#stackId));
   }
 
   /**

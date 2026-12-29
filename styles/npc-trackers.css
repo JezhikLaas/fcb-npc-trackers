@@ -422,6 +422,141 @@
   gap: 0.75rem;
 }
 
+.fcb-npc-trackers-panel__header button.fcb-npc-trackers-panel__star {
+  width: 30px;
+  padding: 0;
+  color: var(--domla-accent);
+}
+
+/* ---------- Sidebar directory ---------- */
+
+.fcb-npc-trackers-directory__root {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+
+.fcb-npc-trackers-directory .directory-header {
+  flex: 0 0 auto;
+}
+
+.fcb-npc-trackers-directory button.domla-primary:not(:disabled) {
+  background: var(--domla-accent);
+  border-color: var(--domla-accent-strong);
+  color: var(--domla-on-accent);
+}
+
+.fcb-npc-trackers-directory .directory-list {
+  flex: 1;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fcb-npc-trackers-directory .subdirectory {
+  margin: 0;
+  padding: 0 0 0 0.75rem;
+  border-left: 2px solid var(--domla-line);
+  list-style: none;
+}
+
+.fcb-npc-trackers-directory li {
+  margin: 0;
+}
+
+.fcb-npc-trackers-directory:not(.is-searching) li.folder.collapsed > .subdirectory {
+  display: none;
+}
+
+.fcb-npc-trackers-directory li[hidden] {
+  display: none;
+}
+
+.fcb-npc-trackers-directory .folder-header {
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-bottom: 1px solid var(--domla-line);
+  border-left: 4px solid var(--fcb-npc-trackers-folder, var(--domla-accent));
+  background: var(--domla-surface);
+}
+
+.fcb-npc-trackers-directory .folder-header button {
+  flex: 0 0 auto;
+  width: 24px;
+  min-height: 24px;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+
+.fcb-npc-trackers-directory .folder-header button.fcb-npc-trackers-directory__toggle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  font-family: var(--domla-font), serif;
+  font-weight: 700;
+  color: var(--domla-heading);
+  text-align: left;
+}
+
+.fcb-npc-trackers-directory li.entry {
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-bottom: 1px solid var(--domla-line);
+}
+
+.fcb-npc-trackers-directory li.entry .entry-name {
+  flex: 1;
+  min-width: 0;
+  min-height: 30px;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  justify-content: flex-start;
+  text-align: left;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+
+.fcb-npc-trackers-directory__star {
+  flex: 0 0 auto;
+  color: var(--domla-accent);
+}
+
+.fcb-npc-trackers-directory__count {
+  flex: 0 0 auto;
+  min-width: 1.6em;
+  text-align: right;
+  font-size: var(--font-size-12, 12px);
+  opacity: 0.75;
+}
+
+.fcb-npc-trackers-directory .is-drop-target {
+  outline: 2px dashed var(--domla-accent);
+  outline-offset: -2px;
+}
+
+.fcb-npc-trackers-directory__empty {
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+
+.fcb-npc-trackers-directory .domla-credit {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0.35rem 0;
+}
+
 .fcb-npc-trackers-panel .domla-credit {
   flex: 0 0 auto;
   margin: 0;

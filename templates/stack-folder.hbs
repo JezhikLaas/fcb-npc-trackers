@@ -1,0 +1,21 @@
+<li class="directory-item folder flexcol{{#if expanded}} expanded{{else}} collapsed{{/if}}" data-folder-id="{{id}}" draggable="true">
+  <header class="folder-header flexrow"{{#if color}} style="--fcb-npc-trackers-folder: {{color}}"{{/if}}>
+    <button type="button" class="fcb-npc-trackers-directory__toggle" data-action="toggleFolder" aria-expanded="{{expanded}}">
+      <i class="fa-solid fa-folder{{#if expanded}}-open{{/if}}" inert></i> <span>{{name}}</span>
+    </button>
+    {{#if canNest}}
+      <button type="button" class="icon fa-solid fa-folder-plus" data-action="createFolder"
+              data-tooltip="FCB_NPC_TRACKERS.Folder.create" aria-label="{{localize 'FCB_NPC_TRACKERS.Folder.create'}}"></button>
+    {{/if}}
+    <button type="button" class="icon fa-solid fa-plus" data-action="createStack"
+            data-tooltip="FCB_NPC_TRACKERS.Stack.create" aria-label="{{localize 'FCB_NPC_TRACKERS.Stack.create'}}"></button>
+  </header>
+  <ol class="subdirectory">
+    {{#each folders}}
+      {{> "modules/fcb-npc-trackers/templates/stack-folder.hbs" this}}
+    {{/each}}
+    {{#each stacks}}
+      {{> "modules/fcb-npc-trackers/templates/stack-entry.hbs" this}}
+    {{/each}}
+  </ol>
+</li>

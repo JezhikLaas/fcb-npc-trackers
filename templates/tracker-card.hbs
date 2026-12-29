@@ -28,6 +28,8 @@
     <div class="fcb-npc-trackers-card__actions">
       <button type="button" class="icon fa-solid fa-pen" data-action="editTracker" data-tracker-id="{{id}}"
               data-tooltip="FCB_NPC_TRACKERS.Card.edit" aria-label="{{localize 'FCB_NPC_TRACKERS.Card.edit'}}"></button>
+      <button type="button" class="icon fa-solid fa-right-left" data-action="transferTracker" data-tracker-id="{{id}}"
+              data-tooltip="FCB_NPC_TRACKERS.Card.transfer" aria-label="{{localize 'FCB_NPC_TRACKERS.Card.transfer'}}"></button>
       {{#if canExport}}
         <button type="button" class="icon fa-solid fa-file-export" data-action="exportHistory" data-tracker-id="{{id}}"
                 data-tooltip="FCB_NPC_TRACKERS.Card.export" aria-label="{{localize 'FCB_NPC_TRACKERS.Card.export'}}"></button>

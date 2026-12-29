@@ -12,10 +12,11 @@
       }
     },
     "Errors": {
-      "gmOnly": "Only the GM can change trackers."
+      "gmOnly": "Only the GM can change trackers.",
+      "folderDepth": "Folders cannot be nested any deeper."
     },
     "Keybindings": {
-      "openPanel": "Open or close the tracker panel"
+      "openPanel": "Open or close the last used tracker stack"
     },
     "SceneControl": {
       "title": "NPC trackers"
@@ -52,7 +53,8 @@
       "worldDate": "{day} {month} {year}, {time}",
       "worldDateNoMonth": "Day {day}, year {year}, {time}",
       "collapse": "Collapse",
-      "expand": "Expand"
+      "expand": "Expand",
+      "transfer": "Move or copy to another stack"
     },
     "Form": {
       "sectionTracker": "Relationship",
@@ -119,6 +121,35 @@
         "oldestFirst": "Oldest first",
         "newestFirst": "Newest first"
       }
+    },
+    "Directory": {
+      "title": "NPC Trackers",
+      "search": "Search stacks…",
+      "collapseAll": "Collapse all folders",
+      "empty": "No stacks yet. Create one with “New stack”."
+    },
+    "Stack": {
+      "create": "New stack",
+      "rename": "Rename stack",
+      "delete": "Delete stack",
+      "deleteConfirm": "Delete the stack “{name}” with {count} tracker(s) and their history? This cannot be undone.",
+      "unnamed": "Unnamed",
+      "active": "Active stack: its values count first for other modules",
+      "setActive": "Make this the active stack",
+      "target": "Target stack",
+      "move": "Move",
+      "copy": "Copy",
+      "noOther": "There is no other stack yet."
+    },
+    "Folder": {
+      "create": "New folder",
+      "edit": "Edit folder",
+      "color": "Colour",
+      "unnamed": "New folder",
+      "remove": "Remove folder, keep contents",
+      "removeConfirm": "Remove the folder “{name}”? Its contents move one level up.",
+      "deleteAll": "Delete folder and contents",
+      "deleteAllConfirm": "Delete the folder “{name}” with all subfolders, stacks and trackers? This cannot be undone."
     }
   }
 }

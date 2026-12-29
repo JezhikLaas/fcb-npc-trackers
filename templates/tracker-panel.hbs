@@ -6,6 +6,10 @@
   <select name="filterPc" aria-label="{{localize 'FCB_NPC_TRACKERS.Panel.filterPc'}}">
     {{selectOptions pcChoices selected=filterPc valueAttr="value" labelAttr="label" blank=allPcLabel}}
   </select>
+  <button type="button" class="icon {{#if isActiveStack}}fa-solid is-active-stack{{else}}fa-regular{{/if}} fa-star fcb-npc-trackers-panel__star"
+          data-action="activateStack" aria-pressed="{{isActiveStack}}"
+          data-tooltip="{{#if isActiveStack}}FCB_NPC_TRACKERS.Stack.active{{else}}FCB_NPC_TRACKERS.Stack.setActive{{/if}}"
+          aria-label="{{#if isActiveStack}}{{localize 'FCB_NPC_TRACKERS.Stack.active'}}{{else}}{{localize 'FCB_NPC_TRACKERS.Stack.setActive'}}{{/if}}"></button>
   <button type="button" class="domla-primary" data-action="addTracker">
     <i class="fa-solid fa-plus" inert></i> {{localize "FCB_NPC_TRACKERS.Panel.new"}}
   </button>

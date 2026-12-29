@@ -1,0 +1,32 @@
+<div class="fcb-npc-trackers-directory__root flexcol">
+<header class="directory-header">
+  <div class="header-actions action-buttons flexrow">
+    <button type="button" class="domla-primary" data-action="createStack">
+      <i class="fa-solid fa-layer-group" inert></i> {{localize "FCB_NPC_TRACKERS.Stack.create"}}
+    </button>
+    <button type="button" data-action="createFolder">
+      <i class="fa-solid fa-folder-plus" inert></i> {{localize "FCB_NPC_TRACKERS.Folder.create"}}
+    </button>
+  </div>
+  <div class="header-search flexrow">
+    <input type="search" value="{{query}}" autocomplete="off" placeholder="{{localize 'FCB_NPC_TRACKERS.Directory.search'}}"
+           aria-label="{{localize 'FCB_NPC_TRACKERS.Directory.search'}}">
+    <button type="button" class="inline-control icon fa-solid fa-folder-closed" data-action="collapseAll"
+            data-tooltip="FCB_NPC_TRACKERS.Directory.collapseAll" aria-label="{{localize 'FCB_NPC_TRACKERS.Directory.collapseAll'}}"></button>
+  </div>
+</header>
+
+<ol class="directory-list">
+  {{#each folders}}
+    {{> "modules/fcb-npc-trackers/templates/stack-folder.hbs" this}}
+  {{/each}}
+  {{#each stacks}}
+    {{> "modules/fcb-npc-trackers/templates/stack-entry.hbs" this}}
+  {{/each}}
+  {{#if empty}}
+    <li class="hint fcb-npc-trackers-directory__empty">{{localize "FCB_NPC_TRACKERS.Directory.empty"}}</li>
+  {{/if}}
+</ol>
+
+<p class="domla-credit">{{localize "FCB_NPC_TRACKERS.Panel.credit"}} <a href="{{localize "FCB_NPC_TRACKERS.Panel.creditUrl"}}" target="_blank" rel="noopener">Domla Foundry Hosting</a></p>
+</div>

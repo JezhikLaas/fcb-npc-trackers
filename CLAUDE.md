@@ -18,7 +18,9 @@ Requirements (agreed with the maintainer):
 - Remove a tracker with one click (no confirmation, short undo).
 - Trackers persist until removed, so they can be prepared before a session.
 - Scope: one tracker per NPC × PC pair. GM only.
-- UI: a session panel with all active trackers (filterable per NPC and per PC).
+- Trackers are grouped into **stacks**, organized in folders in an own sidebar tab. A tracker belongs to exactly one
+  stack; the same NPC × PC pair may exist in several stacks with independent values (scope above is per stack).
+- UI: one window per stack with its active trackers (filterable per NPC and per PC).
 
 ## Core architecture decisions
 
@@ -33,8 +35,15 @@ Requirements (agreed with the maintainer):
   - `templates`: `TemplateCollection` (DataModel) with custom templates; built-ins are code.
   - Trackers reference NPC/PC pages by UUID. A deleted CB entry leaves an *orphan*
     that is only reported (`TrackerStore.findOrphans`), never removed automatically.
-- **All writes go through `TrackerStore`**: GM-only, serialized (read-modify-write
-  chain), normalized with `TrackerMath.normalize` before saving.
+- **All writes go through `TrackerStore` / `StackStore`**: GM-only, serialized in one chain (`WriteQueue`; a queued
+  task must never queue another one and await it), trackers normalized with `TrackerMath.normalize` before saving.
+- **Stacks and folders** live in the world setting `library` (`StackLibrary`); trackers carry `stackId`. Foundry folders
+  exist only for documents, so the sidebar directory is our own (core directory class names, `domla` look). Pure rules
+  in `tracker/stack-tree.mjs`. **Sidebar tab:** register it in `CONFIG.ui.sidebar.TABS` too, not only in the core
+  `Sidebar.TABS`: Daggerheart replaces the sidebar with `DhSidebar`, which copies the list before modules start.
+  Rules of the tree: folders before stacks, alphabetical, depth ≤ `LIMITS.MAX_FOLDER_DEPTH`; priority for
+  other modules = active stack first, then sidebar order. `trackersFor()` relies on it: shop and tavern modules take
+  the first matching tracker. Trackers without a stack are adopted into "Unnamed" on `ready` by the active GM only.
 - **Pure logic is separate** (`tracker-math.mjs`, `tracker-templates.mjs`) and has no
   Foundry globals, so it is unit tested with `npm test`.
 
@@ -110,6 +119,9 @@ scripts/
     tracker-templates.mjs       TrackerTemplates: built-in templates + pure tracker builder
     tracker-data.mjs            DataModels: TrackerData, TrackerCollection, TemplateData, TemplateCollection
     tracker-store.mjs           TrackerStore: all reads/writes, undo buffer, orphan check
+    stack-tree.mjs              StackTree: pure folder/stack rules and priority
+    stack-store.mjs             StackStore: all writes of stacks and folders, adoption of old trackers
+    write-queue.mjs             WriteQueue: one chain for all world writes
     world-time.mjs              WorldTime: pure helpers for in-world log timestamps
     log-time-format.mjs         LogTimeFormat: formats log times with i18n + world calendar (panel and export)
     history-html.mjs            HistoryHtml: pure field selection + HTML of the history export
@@ -118,12 +130,14 @@ scripts/
     campaign-builder-bridge.mjs CampaignBuilderBridge: the ONLY place with CB knowledge
   entry-points.mjs              EntryPoints: keybinding + scene control button (GM only)
   apps/
-    tracker-panel.mjs           TrackerPanel: session panel (cards, log, notes, undo notice)
+    stack-directory.mjs         StackDirectory: the sidebar tab (folders, stacks, menus, drag & drop)
+    stack-dialogs.mjs           StackDialogs: names, folder, confirmation, move/copy
+    tracker-panel.mjs           TrackerPanel: window of one stack (cards, log, notes, undo notice)
     tracker-form.mjs            TrackerForm: create / edit dialog (bars editable)
 lang/                           en.json, de.json
 styles/                         domla.css (shared look), npc-trackers.css
 assets/fonts/                   Cinzel (OFL), shared with the other Domla modules
-templates/                      tracker-panel.hbs, tracker-card.hbs (partial), tracker-form.hbs
+templates/                      tracker-panel.hbs, tracker-card.hbs (partial), tracker-form.hbs, stack-*.hbs
 tests/                          node:test unit tests for pure logic
 ```
 
@@ -179,7 +193,7 @@ Re-check with every CB release (repo `dovrosenberg/fvtt-campaign-builder`):
   upper/lower half = before/after (`TrackerStore.move` → pure `TrackerMath.move`), saved immediately. Only within the
   same section (shown / set aside). Native HTML5 drag & drop with delegated listeners on the panel element.
 - **"Set aside"** (`active: false`) hides a tracker from the main list but keeps it in a collapsible section.
-- The panel is a singleton (`TrackerPanel.open/toggle`), re-rendered from the `trackersUpdated` hook.
+- One panel per stack (`TrackerPanel.open/toggle`), all re-rendered by `TrackerPanel.sync` from the `trackersUpdated` hook (fired for trackers and library).
   Page names are cached while it is open; a deleted CB page shows as "no longer exists".
 - Colors are validated (`#rrggbb`, `TrackerMath.isColor`) because they are written into inline
   `style` attributes; never relax that.

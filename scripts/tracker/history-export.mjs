@@ -9,6 +9,8 @@ import { CampaignBuilderBridge } from "../integration/campaign-builder-bridge.mj
 import { ModuleSettings } from "../settings.mjs";
 import { HistoryHtml } from "./history-html.mjs";
 import { LogTimeFormat } from "./log-time-format.mjs";
+import { StackStore } from "./stack-store.mjs";
+import { StackTree } from "./stack-tree.mjs";
 import { TrackerStore } from "./tracker-store.mjs";
 
 /**
@@ -50,7 +52,8 @@ export class HistoryExport {
     const field = fields.find(f => f.name === fieldName);
     if (!field) throw error("fieldMissing", { field: fieldName, setting });
 
-    const trackers = TrackerStore.list({ npcUuid });
+    // All stacks, grouped by stack: the active one first, then as in the sidebar.
+    const trackers = StackTree.sortTrackers(TrackerStore.list({ npcUuid }), StackStore.priority());
     const sections = await Promise.all(trackers.map(t => HistoryExport.#section(t)));
     const realFormat = new Intl.DateTimeFormat(game.i18n.lang, { dateStyle: "medium", timeStyle: "short" });
     const html = HistoryHtml.build(sections, {
@@ -78,6 +81,7 @@ export class HistoryExport {
     const mode = ModuleSettings.logTime;
     const dateFormat = new Intl.DateTimeFormat(game.i18n.lang, { dateStyle: "short", timeStyle: "short" });
     return {
+      group: StackStore.get(tracker.stackId)?.name ?? "",
       title,
       bars: tracker.bars.map(bar => ({ label: t(bar.label), value: bar.value, steps: bar.steps })),
       entries: HistoryHtml.order(tracker.log, ModuleSettings.exportOrder).map(entry => ({

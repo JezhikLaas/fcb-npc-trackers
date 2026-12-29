@@ -1,0 +1,8 @@
+<li class="directory-item entry document flexrow{{#if isActive}} is-active-stack{{/if}}" data-stack-id="{{id}}" draggable="true">
+  <button type="button" class="entry-name" data-action="openStack">{{name}}</button>
+  {{#if isActive}}
+    <i class="fa-solid fa-star fcb-npc-trackers-directory__star" data-tooltip="FCB_NPC_TRACKERS.Stack.active"
+       aria-label="{{localize 'FCB_NPC_TRACKERS.Stack.active'}}"></i>
+  {{/if}}
+  <span class="fcb-npc-trackers-directory__count">{{count}}</span>
+</li>

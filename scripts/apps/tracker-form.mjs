@@ -7,6 +7,7 @@ import { Logger } from "../logger.mjs";
 import { EntrySource } from "../integration/entry-source.mjs";
 import { ModuleSettings } from "../settings.mjs";
 import { TrackerMath } from "../tracker/tracker-math.mjs";
+import { StackStore } from "../tracker/stack-store.mjs";
 import { TrackerStore } from "../tracker/tracker-store.mjs";
 import { TrackerTemplates } from "../tracker/tracker-templates.mjs";
 
@@ -38,6 +39,9 @@ export class TrackerForm extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Id of the tracker being edited, or null when creating. @type {string|null} */
   #trackerId;
 
+  /** Stack a new tracker goes into; "" means the default. @type {string} */
+  #stackId;
+
   /** Whether the remembered NPC/PC choices were applied (done once, when the lists are first available). */
   #restored = false;
 
@@ -50,13 +54,15 @@ export class TrackerForm extends HandlebarsApplicationMixin(ApplicationV2) {
   /**
    * @param {object} [data]
    * @param {string|null} [data.trackerId]  Edit this tracker instead of creating one.
+   * @param {string} [data.stackId]         Stack of the new tracker (create only).
    * @param {string} [data.npcUuid]         Preselected NPC (create only): a CB uuid or a `name:<text>` filter key.
    * @param {string} [data.pcUuid]          Preselected PC (create only): a CB uuid or a `name:<text>` filter key.
    * @param {object} [options]              ApplicationV2 options.
    */
-  constructor({ trackerId = null, npcUuid, pcUuid } = {}, options = {}) {
+  constructor({ trackerId = null, stackId = "", npcUuid, pcUuid } = {}, options = {}) {
     super(options);
     this.#trackerId = trackerId;
+    this.#stackId = stackId;
     this.#draft = trackerId ? TrackerForm.#draftFromTracker(trackerId) : TrackerForm.#draftForCreate(npcUuid, pcUuid);
   }
 
@@ -91,7 +97,7 @@ export class TrackerForm extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /**
    * Open the form (closing a previous one).
-   * @param {{trackerId?: string|null, npcUuid?: string, pcUuid?: string}} [data]
+   * @param {{trackerId?: string|null, stackId?: string, npcUuid?: string, pcUuid?: string}} [data]
    * @returns {Promise<TrackerForm>}
    */
   static async open(data = {}) {
@@ -104,7 +110,9 @@ export class TrackerForm extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** @override */
   get title() {
-    return game.i18n.localize(`${I18N_PREFIX}.Form.${this.#trackerId ? "titleEdit" : "titleCreate"}`);
+    const title = game.i18n.localize(`${I18N_PREFIX}.Form.${this.#trackerId ? "titleEdit" : "titleCreate"}`);
+    const stack = this.#trackerId ? null : StackStore.get(this.#stackId);
+    return stack ? `${title} – ${stack.name}` : title;
   }
 
   /** @override */
@@ -321,7 +329,8 @@ export class TrackerForm extends HandlebarsApplicationMixin(ApplicationV2) {
           pcUuid: d.pcUuid || null,
           pcName: d.pcName,
           name: d.name,
-          bars
+          bars,
+          stackId: this.#stackId || undefined
         });
         await ModuleSettings.setLastCreate({ npcUuid: d.npcUuid, pcUuid: d.pcUuid, templateId: d.templateId });
       }

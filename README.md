@@ -40,13 +40,18 @@ Trackers keep their NPC and character when you switch the Campaign Builder on or
 
 ## Using it
 
-Open the **tracker panel** with `Shift+Alt+N` (rebindable in the controls settings) or with the
-button in the scene controls. Choose **New tracker**, pick the NPC (or an organization) and the player character,
+Trackers are grouped into **stacks**. The sidebar has its own **NPC Trackers** tab (GM only): create stacks and folders
+there, click a stack to open its window, right-click for renaming, deleting and marking the active stack, and drag
+stacks or folders into folders (or onto the free area to take them out). `Shift+Alt+N` (rebindable in the controls
+settings) or the button in the scene controls opens the stack you used last.
+
+In a stack window, choose **New tracker**, pick the NPC (or an organization) and the player character,
 adjust the bars if you like, and save. Click a box to set a value; click the topmost filled box to step back.
 Type a note into any log entry. The trash button removes a tracker immediately; **Undo** appears for a few seconds.
 
 Collapse a card with the chevron in its header to keep a long list tidy, and drag a card by its header onto
-another one to change the order. The export button writes the history of all trackers of that NPC into the
+another one to change the order. The arrows button moves or copies a tracker, with its history, into another stack.
+The export button writes the history of all trackers of that NPC into the
 Campaign Builder entry (see *Transfer to the Campaign Builder* below).
 
 ## Features
@@ -57,9 +62,13 @@ Campaign Builder entry (see *Transfer to the Campaign Builder* below).
 - **Log with notes** – every change is recorded; add a note to any change, before or after. Single log entries can be deleted.
 - **In-world time** – log entries show the date and time of the world calendar, the real time, or both.
 - **One tracker per NPC × PC pair** – Aurelia can feel differently about every character.
+- **Stacks and folders** – for example one stack per chapter or group. The same pair may appear in several stacks with
+  independent values.
+- **Active stack** – the starred stack counts first for other modules (shop, tavern). If it has no tracker for the
+  pair, the first one in sidebar order counts.
 - **Organizations too** – Campaign Builder organizations can take the NPC's place (marked "(Organization)" in the
   list and with an icon on the card); everything else, including the transfer, works the same.
-- **Prepare and keep** – trackers persist until you remove them. Set one aside to hide it from the session panel without deleting it.
+- **Prepare and keep** – trackers persist until you remove them. Set one aside to hide it from the main list without deleting it.
 - **Remove in one click** – with a few seconds to undo.
 - **Collapsible cards** – a collapsed card shows only "NPC ↔ PC"; the panel remembers the state per card.
 - **Your own order** – reorder cards by drag & drop; the order is saved right away.
@@ -78,7 +87,7 @@ Needs the Campaign Builder. The history can be written into a custom field of th
    **Field for the history (organizations)**).
 3. Click the export button on a tracker card.
 
-The field receives one section per player character with the current values and every change (oldest or
+The field receives one heading per stack with one section per player character below it, with the current values and every change (oldest or
 newest first, see **Order of the transferred history**, with time and note). It is **overwritten on every transfer** with the history of all trackers of that NPC, so use
 a field of its own. An error is shown when no field is chosen, the chosen field was deleted in the Campaign Builder
 (or is no editor field any more), the NPC is only a free-text name, or its entry no longer exists.
@@ -101,6 +110,11 @@ await api.createTracker({ npcName: "Gulfport Authorities", pcName: "Party" });
 
 await api.setValue(tracker.id, tracker.bars[0].id, 3, "Complimented her dress");
 api.openPanel({ npcUuid: npcActor.uuid });
+
+// Stacks
+const stack = await api.createStack({ name: "Chapter 2" });
+await api.toStack(tracker.id, stack.id, { copy: true });
+await api.setActiveStack(stack.id);
 
 // Move a tracker before (or, with true, after) another one
 await api.moveTracker(trackerA.id, trackerB.id, false);

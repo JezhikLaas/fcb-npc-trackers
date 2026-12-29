@@ -27,6 +27,7 @@ export class TrackerData extends DataModel {
   static defineSchema() {
     return {
       id: new fields.StringField({ required: true, blank: false, initial: newId }),
+      stackId: new fields.StringField({ required: true, blank: true, initial: "" }),
       name: new fields.StringField({ required: true, blank: true, initial: "" }),
       npcUuid: new fields.StringField({ required: true, blank: true, initial: "" }),
       npcName: new fields.StringField({ required: true, blank: true, initial: "", maxLength: LIMITS.MAX_NAME }),
@@ -111,6 +112,28 @@ export class TemplateCollection extends DataModel {
   static defineSchema() {
     return {
       templates: new fields.ArrayField(new fields.EmbeddedDataField(TemplateData), { required: true, initial: [] })
+    };
+  }
+}
+
+/**
+ * Value of the `library` world setting: folders, stacks and the active stack.
+ */
+export class StackLibrary extends DataModel {
+  /** @override */
+  static defineSchema() {
+    const id = () => new fields.StringField({ required: true, blank: false, initial: newId });
+    const text = () => new fields.StringField({ required: true, blank: true, initial: "" });
+    return {
+      folders: new fields.ArrayField(new fields.SchemaField({ id: id(), name: text(), color: text(), parent: text() }), {
+        required: true,
+        initial: []
+      }),
+      stacks: new fields.ArrayField(new fields.SchemaField({ id: id(), name: text(), folder: text() }), {
+        required: true,
+        initial: []
+      }),
+      activeStack: text()
     };
   }
 }

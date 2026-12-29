@@ -43,7 +43,9 @@ export const LIMITS = Object.freeze({
   /** Maximum number of log entries kept per tracker (oldest are dropped first). */
   MAX_LOG: 200,
   /** Maximum length of a manual NPC/PC name. */
-  MAX_NAME: 80
+  MAX_NAME: 80,
+  /** Maximum levels of nested stack folders (as for Foundry folders). */
+  MAX_FOLDER_DEPTH: 4
 });
 
 /** Keys of this module's settings. */
@@ -63,7 +65,13 @@ export const SETTINGS = Object.freeze({
   /** World setting: order of the log entries in the history export (see EXPORT_ORDERS). */
   EXPORT_ORDER: "exportOrder",
   /** Client setting: ids of the trackers collapsed in the panel. */
-  COLLAPSED: "collapsed"
+  COLLAPSED: "collapsed",
+  /** World setting holding the folders and stacks. */
+  LIBRARY: "library",
+  /** Client setting: id of the stack opened last. */
+  LAST_STACK: "lastStack",
+  /** Client setting: ids of the folders opened in the sidebar. */
+  EXPANDED_FOLDERS: "expandedFolders"
 });
 
 /** Values of the LOG_TIME setting. */
@@ -100,6 +108,9 @@ export const HOOKS = Object.freeze({
   TRACKERS_UPDATED: `${MODULE_ID}.trackersUpdated`
 });
 
+/** Name of the sidebar tab (`ui[SIDEBAR_TAB]`). */
+export const SIDEBAR_TAB = MODULE_ID;
+
 /** Id of the built-in default template. */
 export const DEFAULT_TEMPLATE_ID = "sympathy-antipathy";
 
@@ -113,5 +124,8 @@ export const UNDO_SECONDS = 8;
 export const TEMPLATES = Object.freeze({
   PANEL: `modules/${MODULE_ID}/templates/tracker-panel.hbs`,
   CARD: `modules/${MODULE_ID}/templates/tracker-card.hbs`,
-  FORM: `modules/${MODULE_ID}/templates/tracker-form.hbs`
+  FORM: `modules/${MODULE_ID}/templates/tracker-form.hbs`,
+  DIRECTORY: `modules/${MODULE_ID}/templates/stack-directory.hbs`,
+  DIRECTORY_FOLDER: `modules/${MODULE_ID}/templates/stack-folder.hbs`,
+  DIRECTORY_ENTRY: `modules/${MODULE_ID}/templates/stack-entry.hbs`
 });

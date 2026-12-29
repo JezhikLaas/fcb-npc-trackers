@@ -6,9 +6,11 @@
 import { DEFAULT_TEMPLATE_ID, HOOKS, I18N_PREFIX, LIMITS, UNDO_SECONDS } from "../constants.mjs";
 import { EntrySource } from "../integration/entry-source.mjs";
 import { ModuleSettings } from "../settings.mjs";
+import { StackStore } from "./stack-store.mjs";
 import { TrackerMath } from "./tracker-math.mjs";
 import { TrackerTemplates } from "./tracker-templates.mjs";
 import { WorldTime } from "./world-time.mjs";
+import { WriteQueue } from "./write-queue.mjs";
 
 /**
  * @typedef {import("./tracker-math.mjs").Tracker} Tracker
@@ -20,12 +22,10 @@ import { WorldTime } from "./world-time.mjs";
  * @property {string} [npcUuid]     Only trackers of this NPC: a CB uuid or the key `name:<text>` of a manual NPC (see TrackerMath.npcKey).
  * @property {string} [pcUuid]      Only trackers with this PC.
  * @property {boolean} [activeOnly] Only trackers shown in the session panel.
+ * @property {string} [stackId]     Only trackers of this stack.
  */
 
 export class TrackerStore {
-  /** Chain that serializes all writes. @type {Promise<unknown>} */
-  static #queue = Promise.resolve();
-
   /** Recently removed trackers, newest last. @type {{tracker: Tracker, at: number}[]} */
   static #removed = [];
 
@@ -34,9 +34,13 @@ export class TrackerStore {
    * @param {TrackerFilter} [filter]
    * @returns {Tracker[]}
    */
-  static list({ npcUuid, pcUuid, activeOnly = false } = {}) {
+  static list({ npcUuid, pcUuid, activeOnly = false, stackId } = {}) {
     return ModuleSettings.trackers.filter(
-      t => (!npcUuid || TrackerMath.npcKey(t) === npcUuid) && (!pcUuid || t.pcUuid === pcUuid) && (!activeOnly || t.active)
+      t =>
+        (!stackId || t.stackId === stackId) &&
+        (!npcUuid || TrackerMath.npcKey(t) === npcUuid) &&
+        (!pcUuid || t.pcUuid === pcUuid) &&
+        (!activeOnly || t.active)
     );
   }
 
@@ -62,13 +66,16 @@ export class TrackerStore {
    * @param {string} [options.pcName]  Manual PC name, used when there is no `pcUuid`.
    * @param {string} [options.templateId]  Defaults to the built-in sympathy/antipathy template.
    * @param {string} [options.name]
+   * @param {string} [options.stackId]  Defaults to the last used stack (see StackStore.target).
    * @returns {Promise<Tracker>}
    */
-  static createFromTemplate({ npcUuid = "", npcName = "", pcUuid = null, pcName = "", templateId = DEFAULT_TEMPLATE_ID, name }) {
+  static async createFromTemplate({ npcUuid = "", npcName = "", pcUuid = null, pcName = "", templateId = DEFAULT_TEMPLATE_ID, name, stackId }) {
+    if (!game.user.isGM) throw new Error(game.i18n.localize(`${I18N_PREFIX}.Errors.gmOnly`));
+    if (!npcUuid && !String(npcName).trim()) throw new Error("A tracker needs an NPC.");
+    const stack = await StackStore.target(stackId);
     return TrackerStore.#mutate(trackers => {
       const template = TrackerTemplates.find(TrackerStore.templates, templateId);
       if (!template) throw new Error(`Unknown tracker template "${templateId}".`);
-      if (!npcUuid && !String(npcName).trim()) throw new Error("A tracker needs an NPC.");
       const tracker = TrackerTemplates.build(template, {
         npcUuid,
         npcName: npcUuid ? "" : npcName,
@@ -77,6 +84,7 @@ export class TrackerStore {
         name,
         idFactory: () => foundry.utils.randomID()
       });
+      tracker.stackId = stack;
       trackers.push(tracker);
       return { result: tracker, changed: true };
     });
@@ -91,14 +99,17 @@ export class TrackerStore {
    * @param {string} [options.pcName]  Manual PC name, used when there is no `pcUuid`.
    * @param {string} [options.name]  Optional tracker name; may be empty.
    * @param {{label: string, steps: number, color: string}[]} options.bars  1..LIMITS.MAX_BARS bars.
+   * @param {string} [options.stackId]  Defaults to the last used stack (see StackStore.target).
    * @returns {Promise<Tracker>}
    */
-  static create({ npcUuid = "", npcName = "", pcUuid = null, pcName = "", name = "", bars }) {
+  static async create({ npcUuid = "", npcName = "", pcUuid = null, pcName = "", name = "", bars, stackId }) {
+    if (!game.user.isGM) throw new Error(game.i18n.localize(`${I18N_PREFIX}.Errors.gmOnly`));
+    if (!npcUuid && !String(npcName).trim()) throw new Error("A tracker needs an NPC.");
+    if (!bars?.length || bars.length > LIMITS.MAX_BARS) {
+      throw new Error(`A tracker needs 1 to ${LIMITS.MAX_BARS} bars.`);
+    }
+    const stack = await StackStore.target(stackId);
     return TrackerStore.#mutate(trackers => {
-      if (!npcUuid && !String(npcName).trim()) throw new Error("A tracker needs an NPC.");
-      if (!bars?.length || bars.length > LIMITS.MAX_BARS) {
-        throw new Error(`A tracker needs 1 to ${LIMITS.MAX_BARS} bars.`);
-      }
       const tracker = TrackerTemplates.build(
         { id: "custom", name, bars },
         {
@@ -109,6 +120,7 @@ export class TrackerStore {
           name: String(name).trim(),
           idFactory: () => foundry.utils.randomID() }
       );
+      tracker.stackId = stack;
       trackers.push(tracker);
       return { result: tracker, changed: true };
     });
@@ -259,6 +271,26 @@ export class TrackerStore {
   }
 
   /**
+   * Move or copy a tracker, with its values and history, into another stack.
+   * @param {string} trackerId
+   * @param {string} stackId
+   * @param {{copy?: boolean}} [options]
+   * @returns {Promise<boolean>}
+   */
+  static toStack(trackerId, stackId, { copy = false } = {}) {
+    return TrackerStore.#mutate(trackers => {
+      const index = trackers.findIndex(t => t.id === trackerId);
+      const source = trackers[index];
+      if (!source || !StackStore.get(stackId) || source.stackId === stackId) return { result: false, changed: false };
+      if (!copy) trackers.splice(index, 1);
+      const id = copy ? foundry.utils.randomID() : source.id;
+      // Appended, so it arrives at the end of the target stack.
+      trackers.push({ ...structuredClone(source), id, stackId });
+      return { result: true, changed: true };
+    });
+  }
+
+  /**
    * Remove a tracker. It can be restored with {@link TrackerStore.restore} for a few seconds.
    * @param {string} trackerId
    * @returns {Promise<boolean>}  Whether the tracker existed.
@@ -284,6 +316,8 @@ export class TrackerStore {
       const cutoff = Date.now() - UNDO_SECONDS * 1000;
       const index = TrackerStore.#removed.findIndex(r => r.tracker.id === trackerId && r.at >= cutoff);
       if (index < 0 || trackers.some(t => t.id === trackerId)) return { result: false, changed: false };
+      // Its stack may have been deleted in the meantime.
+      if (!StackStore.get(TrackerStore.#removed[index].tracker.stackId)) return { result: false, changed: false };
       const [{ tracker }] = TrackerStore.#removed.splice(index, 1);
       trackers.push(tracker);
       return { result: true, changed: true };
@@ -347,7 +381,7 @@ export class TrackerStore {
    * @returns {Promise<T>}
    */
   static #mutate(fn) {
-    const run = async () => {
+    return WriteQueue.run(async () => {
       if (!game.user.isGM) throw new Error(game.i18n.localize(`${I18N_PREFIX}.Errors.gmOnly`));
       const trackers = ModuleSettings.trackers;
       const { result, changed, after } = fn(trackers);
@@ -356,9 +390,6 @@ export class TrackerStore {
         after?.();
       }
       return result;
-    };
-    const promise = TrackerStore.#queue.then(run);
-    TrackerStore.#queue = promise.catch(() => {});
-    return promise;
+    });
   }
 }
