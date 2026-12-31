@@ -20,6 +20,18 @@
         "de": "Sympathie und Antipathie zwischen NSC und Spielercharakteren auf einen Blick, mit Verlauf und Notizen für die Spielleitung.",
         "en": "Sympathy and antipathy between NPCs and player characters at a glance, with a log and notes for the GM."
       }
+    },
+    {
+      "id": "fcb-npc-trackers-1.0.0",
+      "date": "2026-12-31",
+      "title": {
+        "de": "NPC Trackers 1.0",
+        "en": "NPC Trackers 1.0"
+      },
+      "text": {
+        "de": "Version 1.0 ist da: Beziehungen zwischen NSC und Spielercharakteren, sortiert in Stapeln und Ordnern, mit Verlauf und Notizen.",
+        "en": "Version 1.0 is here: relationships between NPCs and player characters, sorted into stacks and folders, with a log and notes."
+      }
     }
   ]
 }
