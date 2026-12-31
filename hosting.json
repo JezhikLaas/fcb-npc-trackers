@@ -1,0 +1,25 @@
+{
+  "id": "fcb-npc-trackers",
+  "summary": {
+    "de": "Hält fest, wie ein NSC zu einem Spielercharakter steht: ein Klick auf ein Kästchen, dazu eine kurze Notiz, warum.",
+    "en": "Keeps track of how an NPC feels about a player character: one click on a box, plus a short note on why."
+  },
+  "requirements": {
+    "de": "Foundry 14; World & Campaign Builder optional",
+    "en": "Foundry 14; World & Campaign Builder optional"
+  },
+  "announcements": [
+    {
+      "id": "fcb-npc-trackers-0.1.1",
+      "date": "2026-11-16",
+      "title": {
+        "de": "Neu: NPC Trackers",
+        "en": "New: NPC Trackers"
+      },
+      "text": {
+        "de": "Sympathie und Antipathie zwischen NSC und Spielercharakteren auf einen Blick, mit Verlauf und Notizen für die Spielleitung.",
+        "en": "Sympathy and antipathy between NPCs and player characters at a glance, with a log and notes for the GM."
+      }
+    }
+  ]
+}

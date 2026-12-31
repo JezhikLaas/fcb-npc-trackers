@@ -259,3 +259,10 @@ Responsive layout: the card is a size container (`container-type: inline-size`);
   `scrollable` of the panel part, `selectOptions` with `blank`, native detach of the panel window.
 - Templates and CSS were rendered once with sample data outside Foundry (Handlebars + browser);
   that checks syntax and layout only, not Foundry's helpers or styles.
+
+## Modulseite (`hosting.json`)
+
+- `hosting.json` holds the module's card texts and announcements for the hosting website (German and English). The
+  release workflow checks it with `.github/hosting-check.jq` and attaches it to the release.
+- Update it when the description or the requirements change. Add an announcement only for larger versions, never for
+  bug fixes, and never change the id of a published one.
